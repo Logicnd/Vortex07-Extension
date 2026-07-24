@@ -1,31 +1,11 @@
-const SETTINGS_URL = "https://playvortex.io/home#vortex07-settings";
+const POPUP_TOGGLE_IDS = ["enabled", "catalogAutosave"];
 
 const POPUP_DEFAULT_SETTINGS =
   globalThis.Vortex07SettingsSchema?.DEFAULT_SETTINGS ?? {
     enabled: true,
-    customNav: true,
-    classicFooter: true,
-    retroButtons: true,
-    userSearch: true,
-    friendRowCarousels: true,
-    darkMode: false,
-    iconCache: true,
-    reputationApiUrl: "",
-    showExtensionStatus: true,
-    showGuestbook: true,
-    showForum: true,
-    showActivityTicker: true,
-    debugLogs: false,
-    navVisible: {},
+    catalogAutosave: true,
+    onlineVisibility: "everyone",
   };
-
-const POPUP_TOGGLE_IDS = [
-  "enabled",
-  "darkMode",
-  "userSearch",
-  "friendRowCarousels",
-  "iconCache",
-];
 
 function normalizeSettings(settings) {
   if (globalThis.Vortex07SettingsSchema?.normalizeSettings) {
@@ -48,16 +28,21 @@ async function saveSettings(settings) {
 function applySettingsToPopup(settings) {
   const shell = document.getElementById("popupShell");
   shell?.classList.toggle("popup-off", !settings.enabled);
-  document.documentElement.classList.toggle("popup-dark", Boolean(settings.darkMode));
+  document.documentElement.classList.remove("popup-dark");
 
   POPUP_TOGGLE_IDS.forEach((id) => {
     const input = document.querySelector(`[data-setting="${id}"]`);
     if (input) input.checked = Boolean(settings[id]);
   });
 
-  POPUP_TOGGLE_IDS.filter((id) => id !== "enabled").forEach((id) => {
-    const input = document.querySelector(`[data-setting="${id}"]`);
-    if (input) input.disabled = !settings.enabled;
+  const vis = document.querySelector('[data-setting="onlineVisibility"]');
+  if (vis) vis.value = settings.onlineVisibility || "everyone";
+
+  const dependent = document.querySelectorAll(
+    '[data-setting="catalogAutosave"], [data-setting="onlineVisibility"]',
+  );
+  dependent.forEach((el) => {
+    el.disabled = !settings.enabled;
   });
 }
 
@@ -69,18 +54,16 @@ function setSaveStatus(text, ok = true) {
   el.classList.toggle("save-err", !ok);
 }
 
-async function openSettingsOnPlayvortex() {
+async function reloadActivePlayvortexTab() {
   const tabs = await Vortex07Ext.queryTabs({ active: true, currentWindow: true });
   const tab = tabs?.[0];
-  const onVortex = tab?.url && /playvortex\.io/i.test(tab.url);
-
-  if (onVortex && tab.id !== undefined) {
-    await Vortex07Ext.updateTab(tab.id, { url: SETTINGS_URL });
-  } else {
-    await Vortex07Ext.createTab({ url: SETTINGS_URL });
+  if (
+    tab?.id !== undefined &&
+    tab.url &&
+    /playvortex\.io|connect98\.serv00\.net/i.test(tab.url)
+  ) {
+    await Vortex07Ext.reloadTab(tab.id);
   }
-
-  window.close();
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -96,8 +79,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   let currentSettings = await loadSettings();
   applySettingsToPopup(currentSettings);
 
-  document.getElementById("openSettingsTab")?.addEventListener("click", openSettingsOnPlayvortex);
-
   POPUP_TOGGLE_IDS.forEach((id) => {
     const input = document.querySelector(`[data-setting="${id}"]`);
     if (!input) return;
@@ -108,16 +89,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         [id]: Boolean(input.checked),
       });
 
-      const reloadNeeded = id === "enabled";
-
       try {
         await saveSettings(next);
         currentSettings = next;
         applySettingsToPopup(currentSettings);
         setSaveStatus("Saved");
 
-        if (reloadNeeded) {
-          setSaveStatus("Reload playvortex to apply");
+        if (id === "enabled") {
+          setSaveStatus("Reloading tab…");
+          await reloadActivePlayvortexTab();
         }
       } catch (_err) {
         setSaveStatus("Save failed", false);
@@ -125,9 +105,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
-  Vortex07Ext.onStorageChanged((changes, namespace) => {
-    if (namespace !== "sync" || !changes.vortex07Settings) return;
-    currentSettings = normalizeSettings(changes.vortex07Settings.newValue);
-    applySettingsToPopup(currentSettings);
-  });
+  const vis = document.querySelector('[data-setting="onlineVisibility"]');
+  if (vis) {
+    vis.addEventListener("change", async () => {
+      const next = normalizeSettings({
+        ...currentSettings,
+        onlineVisibility: vis.value,
+      });
+      try {
+        await saveSettings(next);
+        currentSettings = next;
+        applySettingsToPopup(currentSettings);
+        setSaveStatus("Online visibility saved");
+      } catch (_err) {
+        setSaveStatus("Save failed", false);
+      }
+    });
+  }
 });

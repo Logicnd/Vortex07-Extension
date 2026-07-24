@@ -1,417 +1,409 @@
-/* Friends carousel, friend avatar hydration, and search rows — simplified page-wrap pagination. */
+/**
+ * Friends carousel — 9 unique friends per page.
+ * Arrows live in .carousel-nav / #friends-carousel (section header), not around the row.
+ *
+ * Page changes are instant (no smooth scroll). Avatars are hydrated for the visible
+ * page (+1 lookahead) because our click handlers replace the site's loadCarouselAvatars.
+ */
+(function initVortex07Carousel(global) {
+  const PAGE_SIZE = 9;
+  const AVATAR_CACHE_KEY = "vrtx_avatar_cache";
+  const AVATAR_CACHE_MAX = 400;
+  const boundRows = new WeakSet();
+  const rowCardCounts = new WeakMap();
+  const avatarCache = new Map();
+  let enhanceTimer = null;
+  let pageObserver = null;
+  let avatarFetchToken = 0;
+  let cacheHydrated = false;
 
-let friendAvatarHydrateToken = 0;
-let friendAvatarHydrateTimer = null;
-
-function getFriendCardAvatarImg(card) {
-  if (!card) return null;
-  const wrap = card.querySelector(".friend-avatar-wrap, [class*='avatar-wrap']");
-  const scoped = wrap?.querySelector(".friend-avatar, img");
-  if (scoped && !scoped.closest(".vortex07-retro-badge-wrap")) return scoped;
-  const direct = card.querySelector(".friend-avatar");
-  return direct && !direct.closest(".vortex07-retro-badge-wrap") ? direct : null;
-}
-
-function friendAvatarNeedsHydration(img) {
-  if (!img) return false;
-  const dataSrc = safeString(img.getAttribute("data-src") || img.dataset.src || img.dataset.avatar || "");
-  const attr = safeString(img.getAttribute("src") || "");
-  if (dataSrc && !attr) {
-    const resolved = safeImageSrc(dataSrc, "");
-    if (resolved) {
-      img.src = resolved;
-      return friendAvatarNeedsHydration(img);
+  function getArrowHost(row) {
+    if (!row) return null;
+    const byId = document.getElementById("friends-carousel");
+    if (byId?.classList?.contains("carousel-nav") || byId?.querySelector?.(".carousel-arrow")) {
+      return byId;
     }
+    const section = row.closest(".home-intro-body, .home-intro, .page, .friends-section");
+    const inSection = section?.querySelector?.(".carousel-nav, #friends-carousel");
+    if (inSection) return inSection;
+    return (
+      row.closest(".carousel-wrap, .vortex07-friends-carousel-wrap") ||
+      document.querySelector(".carousel-nav")
+    );
   }
-  if (!attr) return true;
-  const src = safeImageSrc(attr, "");
-  if (!src) return true;
-  if (/placeholder|default-avatar|no-avatar|noob\.png/i.test(attr)) return true;
-  if (img.complete && img.naturalWidth === 0) return true;
-  return false;
-}
 
-async function hydrateFriendCardAvatars(root = document) {
-  const scope = root instanceof Element ? root : document;
-  const pending = new Map();
-  scope.querySelectorAll(".friend-card").forEach((card) => {
-    const img = getFriendCardAvatarImg(card);
-    if (!img) return;
-    const userId = getUserIdFromRepNode(card);
-    if (userId === null) return;
-    if (!friendAvatarNeedsHydration(img)) return;
-    pending.set(userId, img);
-  });
-  if (pending.size === 0) return;
-  const token = ++friendAvatarHydrateToken;
-  const avatarMap = await fetchPlayerAvatars([...pending.keys()], { userInitiated: true });
-  if (token !== friendAvatarHydrateToken) return;
-  pending.forEach((img, userId) => {
-    const src = safeImageSrc(avatarMap.get(userId) || "", "");
-    if (!src) return;
-    img.referrerPolicy = "no-referrer";
-    img.decoding = "async";
-    img.src = src;
-    fitAvatarImage(img);
-  });
-  normalizeAvatarImages(root);
-}
-
-function scheduleFriendCardAvatarHydration(root) {
-  clearTimeout(friendAvatarHydrateTimer);
-  friendAvatarHydrateTimer = setTimeout(() => {
-    friendAvatarHydrateTimer = null;
-    void hydrateFriendCardAvatars(root);
-  }, 80);
-}
-
-function makePlayerRow(player, options = {}) {
-  const id = safeNumber(player.id);
-  if (id === null) return null;
-  const username = player.username || "unknown";
-  const query = options.isRecent ? "" : lastSearchQuery;
-  const row = document.createElement("div");
-  row.className = "vortex07-user-result vortex07-player-result";
-  row.dataset.vortex07UserId = String(id);
-  const mainLink = document.createElement("a");
-  mainLink.className = "vortex07-player-result-link";
-  mainLink.href = `/users/${id}/profile`;
-  mainLink.appendChild(makeUserAvatarEl(id, username, player.avatarUrl, { onlineStatus: player.onlineStatus }));
-  const info = document.createElement("span");
-  info.className = "vortex07-user-info";
-  const nameLine = document.createElement("span");
-  nameLine.className = "vortex07-user-name";
-  nameLine.innerHTML = highlightMatch(username, query);
-  info.appendChild(nameLine);
-  const status = player.onlineStatus || "";
-  const lastOnlineAt = Number(player.lastOnlineAt) || 0;
-  if (status !== "online" && status !== "in-game" && lastOnlineAt > 0) {
-    const lastOnline = document.createElement("span");
-    lastOnline.className = "vortex07-user-last-online";
-    lastOnline.textContent = formatLastOnlineLabel(lastOnlineAt);
-    info.appendChild(lastOnline);
+  function getUserIdFromCard(card) {
+    if (!card) return null;
+    const imgUid = card.querySelector?.("img[data-uid]")?.getAttribute("data-uid");
+    if (imgUid && /^\d+$/.test(imgUid)) return imgUid;
+    const href =
+      card.getAttribute?.("href") ||
+      card.querySelector?.("a[href*='/users/']")?.getAttribute("href") ||
+      "";
+    const m = String(href).match(/\/users\/(\d+)/i);
+    if (m) return m[1];
+    const dataId =
+      card.dataset?.userId ||
+      card.dataset?.userid ||
+      card.getAttribute?.("data-user-id") ||
+      card.getAttribute?.("data-id");
+    if (dataId && /^\d+$/.test(String(dataId))) return String(dataId);
+    return null;
   }
-  mainLink.appendChild(info);
-  if (player.isBanned) {
-    const badge = document.createElement("span");
-    badge.className = "vortex07-user-banned";
-    badge.textContent = "BANNED";
-    mainLink.appendChild(badge);
-  }
-  row.appendChild(mainLink);
-  mainLink.addEventListener("click", () => {
-    void pushRecentPlayer(player);
-    void snapshotPlayerToArchive(player, "search");
-  });
-  if (typeof decorateScarySearchRow === "function") {
-    decorateScarySearchRow(row, id);
-  }
-  return row;
-}
 
-function makeMutedRow(text) {
-  const row = document.createElement("div");
-  row.className = "vortex07-user-result vortex07-user-muted";
-  row.textContent = text;
-  return row;
-}
-
-function clearSearchResults() {
-  const resultsBox = document.getElementById("vortex07-user-results");
-  if (!resultsBox) return;
-  clearElement(resultsBox);
-  hideResultsBox();
-}
-
-function clearUserResults() {
-  clearSearchResults();
-}
-
-function enhanceLegacyStatusLabels() {
-  // Status text labels intentionally disabled.
-  // Native site status dots may remain styled by CSS if needed.
-}
-
-function flattenCarousels() {
-  document
-    .querySelectorAll(
-      ".carousel-wrap, .carousel-track, .carousel-inner, .carousel-slider, [class*='carousel']",
-    )
-    .forEach((el) => {
-      if (isInsideVortexShell(el) && el.closest("#Header, #Banner, .Navigation")) return;
-      if (isFriendCarouselProtected(el)) return;
-      if (typeof el.className === "string" && el.className.includes("vortex07")) return;
-      el.style.transform = "none";
-      el.style.transition = "none";
-      el.style.animation = "none";
-      el.style.overflow = "visible";
-      el.style.width = "100%";
-      el.style.maxWidth = "100%";
+  function getUniqueFriendCards(row) {
+    const raw = [
+      ...row.querySelectorAll(
+        ":scope > .friend-card, :scope > .v07-friends-page > .friend-card, :scope > a[href*='/users/']",
+      ),
+    ].filter((el) => {
+      if (el.matches(".friend-card")) return true;
+      if (el.matches("a[href*='/users/']") && !el.closest(".friend-card")) return true;
+      return false;
     });
 
-  document
-    .querySelectorAll(".carousel-arrow, .carousel-btn, [class*='carousel-prev'], [class*='carousel-next']")
-    .forEach((el) => {
-      if (isFriendCarouselProtected(el)) return;
-      if (el.classList.contains("vortex07-carousel-btn")) return;
-      if (typeof el.className === "string" && el.className.includes("vortex07")) return;
-      el.style.display = "none";
-      el.setAttribute("aria-hidden", "true");
-      el.tabIndex = -1;
-    });
-
-  document.querySelectorAll(".carousel-wrap").forEach((wrap) => {
-    if (isFriendCarouselProtected(wrap)) return;
-    wrap.dataset.vortex07Flattened = "true";
-  });
-}
-
-function isFriendCarouselRow(row) {
-  if (!row?.matches?.(".friends-grid, .friends-row")) return false;
-  if (!row.querySelector(".friend-card, a[href*='/users/']")) return false;
-  if (row.closest(".user-list, .user-grid, #tab-content, .tab-content")) return false;
-  if (isDedicatedFriendsPage() && row.closest(".friends-list, .friends-page, [class*='friends-page']")) {
-    return false;
-  }
-  return true;
-}
-
-function isFriendCarouselProtected(el) {
-  if (!el) return false;
-  if (el.closest(".friends-section, .vortex07-friends-carousel-wrap")) return true;
-  const wrap = el.closest(".carousel-wrap");
-  if (wrap && isFriendCarouselRow(wrap.querySelector(".friends-grid, .friends-row"))) return true;
-  return isFriendCarouselRow(el.closest(".friends-grid, .friends-row"));
-}
-
-function isDedicatedFriendsPage() {
-  if (resolvePageRouteKey() !== "social") return false;
-  const page = document.querySelector("#Body > .page, #Body > .catalog-container");
-  if (!page) return true;
-  const activeTab = page.querySelector(
-    ".tab-bar .active, .tab-bar [aria-selected='true'], .tab-bar .tab-active",
-  );
-  if (activeTab && safeLower(activeTab.textContent).includes("friend")) return true;
-  const hasHomeSections = page.querySelector(".home-section, .games-section");
-  const hasFriendsMain = page.querySelector(
-    ".friends-list, .friends-page, [class*='friends-page'], .friends-tab-panel",
-  );
-  return Boolean(hasFriendsMain && !hasHomeSections);
-}
-
-function shouldEnhanceFriendCarousels() {
-  if (!currentSettings.friendRowCarousels) return false;
-  if (isDedicatedFriendsPage()) return false;
-  return true;
-}
-
-function removeFriendCarousels(root = document) {
-  const rows = root instanceof Element
-    ? Array.from(root.querySelectorAll(".friends-row, .friends-grid"))
-    : Array.from(document.querySelectorAll(".friends-row, .friends-grid"));
-  rows.forEach((row) => {
-    if (row.dataset.v07Paginated) unwrapFriendsRow(row);
-  });
-}
-
-// --- Simplified page-wrap pagination ---
-
-const FRIENDS_CAROUSEL_PAGE_SIZE = 9;
-const boundFriendsRows = new WeakSet();
-const rowFriendCounts = new WeakMap();
-
-function findFriendsRows() {
-  return Array.from(document.querySelectorAll(".friends-grid, .friends-row"));
-}
-
-function getWrap(row) {
-  return row?.closest(".friends-section, .carousel-wrap, .vortex07-friends-carousel-wrap") || row?.parentElement;
-}
-
-function getFriendRowCards(row) {
-  return [...row.querySelectorAll(".friend-card, a[href*='/users/']")].filter(
-    (el) => el.matches(".friend-card") || !el.closest(".friend-card"),
-  );
-}
-
-function getRowFriendCount(row) {
-  return rowFriendCounts.get(row) || 0;
-}
-
-function setRowFriendCount(row, n) {
-  rowFriendCounts.set(row, n);
-}
-
-function unwrapFriendsRow(row) {
-  if (!row || !row.dataset.v07Paginated) return;
-  const pages = row.querySelectorAll(":scope > .v07-friends-page");
-  if (!pages.length) return;
-  row.dataset.v07Mutating = "1";
-  try {
-    pages.forEach((page) => {
-      while (page.firstChild) row.appendChild(page.firstChild);
-      page.remove();
-    });
-    delete row.dataset.v07Paginated;
-    row.classList.remove("vortex07-friends-row-paged", "v07-friends-row-legacy");
-    row.scrollLeft = 0;
-  } finally {
-    delete row.dataset.v07Mutating;
-  }
-}
-
-function paginateFriendsRow(row) {
-  if (!row || row.dataset.v07Paginated || row.classList.contains("vortex07-friends-row-paged")) return;
-  const cards = getFriendRowCards(row);
-  if (cards.length === 0) return;
-  if (cards.length <= FRIENDS_CAROUSEL_PAGE_SIZE) return;
-  const lastCount = getRowFriendCount(row);
-  if (cards.length === lastCount && row.querySelectorAll(".v07-friends-page").length > 0) return;
-
-  unwrapFriendsRow(row);
-  row.dataset.v07Mutating = "1";
-  try {
-    const fragment = document.createDocumentFragment();
-    for (let i = 0; i < cards.length; i += FRIENDS_CAROUSEL_PAGE_SIZE) {
-      const page = document.createElement("div");
-      page.className = "v07-friends-page";
-      for (let j = i; j < i + FRIENDS_CAROUSEL_PAGE_SIZE && j < cards.length; j++) {
-        page.appendChild(cards[j]);
+    const seen = new Set();
+    const unique = [];
+    raw.forEach((card) => {
+      const id = getUserIdFromCard(card);
+      if (id) {
+        if (seen.has(id)) {
+          card.remove();
+          return;
+        }
+        seen.add(id);
       }
-      fragment.appendChild(page);
-    }
-    row.appendChild(fragment);
-    row.dataset.v07Paginated = "1";
-    row.classList.add("vortex07-friends-row-paged", "v07-friends-row-legacy");
-    row.style.overflowX = "hidden";
-    row.style.transform = "none";
-    row.style.transition = "none";
-    row.style.animation = "none";
-    let parent = row.parentElement;
-    while (parent && !parent.matches(".friends-section, .carousel-wrap, .vortex07-friends-carousel-wrap, #Container, #Body")) {
-      parent.style.transform = "none";
-      parent.style.transition = "none";
-      parent.style.animation = "none";
-      parent = parent.parentElement;
-    }
-    setRowFriendCount(row, cards.length);
-    row.scrollLeft = 0;
-  } finally {
-    delete row.dataset.v07Mutating;
+      unique.push(card);
+    });
+    return unique;
   }
-  updateCarouselArrows(row);
-  scheduleFriendCardAvatarHydration(row);
-}
 
-function retrofitCarouselArrow(btn, glyph) {
-  if (!btn) return;
-  btn.querySelector("svg")?.remove();
-  btn.textContent = glyph;
-  btn.setAttribute("aria-label", glyph === "\u00ab" ? "Previous page" : "Next page");
-}
-
-function updateCarouselArrows(row) {
-  const wrap = getWrap(row);
-  if (!wrap) return;
-  const prev = wrap.querySelector(".carousel-prev");
-  const next = wrap.querySelector(".carousel-next");
-  retrofitCarouselArrow(prev, "\u00ab");
-  retrofitCarouselArrow(next, "\u00bb");
-  const pageCount = row.querySelectorAll(".v07-friends-page").length;
-  const singlePage = pageCount <= 1;
-  wrap.classList.toggle("v07-friends-single", singlePage);
-  if (prev) prev.hidden = singlePage || row.scrollLeft <= 1;
-  if (next) {
-    next.hidden = singlePage || row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
-  }
-}
-
-function bindFriendsRow(row) {
-  if (!row || boundFriendsRows.has(row)) return;
-  boundFriendsRows.add(row);
-  const observer = new MutationObserver(() => {
-    if (row.dataset.v07Mutating) return;
-    if (getFriendRowCards(row).length > 0 && !row.dataset.v07Paginated) {
-      scheduleRowUpdate(row);
-    } else if (row.dataset.v07Paginated) {
-      scheduleRowUpdate(row);
-    }
-  });
-  observer.observe(row, { childList: true });
-  let scrollQueued = false;
-  row.addEventListener(
-    "scroll",
-    () => {
-      if (scrollQueued) return;
-      scrollQueued = true;
-      requestAnimationFrame(() => {
-        scrollQueued = false;
-        updateCarouselArrows(row);
+  function readPersistedAvatarCache() {
+    if (cacheHydrated) return;
+    cacheHydrated = true;
+    try {
+      const raw = localStorage.getItem(AVATAR_CACHE_KEY);
+      if (!raw) return;
+      const entries = JSON.parse(raw);
+      if (!Array.isArray(entries)) return;
+      entries.forEach((pair) => {
+        if (!Array.isArray(pair) || pair.length < 2) return;
+        const uid = String(pair[0] || "");
+        const src = String(pair[1] || "");
+        if (/^\d+$/.test(uid) && src.startsWith("data:image/")) {
+          avatarCache.set(uid, src);
+        }
       });
-    },
-    { passive: true },
-  );
-  const wrap = getWrap(row);
-  if (wrap) {
-    const prev = wrap.querySelector(".carousel-prev");
-    const next = wrap.querySelector(".carousel-next");
-    if (prev) prev.addEventListener("click", () => row.scrollBy({ left: -row.clientWidth, behavior: "smooth" }));
-    if (next) next.addEventListener("click", () => row.scrollBy({ left: row.clientWidth, behavior: "smooth" }));
-  }
-}
-
-function scheduleRowUpdate(row) {
-  if (row.dataset.v07UpdateQueued) return;
-  row.dataset.v07UpdateQueued = "1";
-  setTimeout(() => {
-    delete row.dataset.v07UpdateQueued;
-    handleRowUpdate(row);
-  }, 0);
-}
-
-function handleRowUpdate(row) {
-  if (!row || !shouldEnhanceFriendCarousels()) return;
-  const cards = getFriendRowCards(row);
-  if (row.dataset.v07Paginated) {
-    const lastCount = getRowFriendCount(row);
-    if (cards.length !== lastCount || row.querySelectorAll(".v07-friends-page").length === 0) {
-      unwrapFriendsRow(row);
-      paginateFriendsRow(row);
+    } catch {
+      /* ignore corrupt cache */
     }
-    updateCarouselArrows(row);
-    return;
   }
-  if (row.querySelector(":scope > .skel-card")) return;
-  if (row.querySelector(":scope > .empty-msg")) {
-    updateCarouselArrows(row);
-    return;
-  }
-  if (cards.length > 0) {
-    paginateFriendsRow(row);
-  }
-}
 
-function ensureFriendsCarousel() {
-  if (!shouldEnhanceFriendCarousels()) return;
-  findFriendsRows().forEach((row) => {
-    if (!isFriendCarouselRow(row)) return;
-    bindFriendsRow(row);
-    if (getFriendRowCards(row).length > 0 && !row.dataset.v07Paginated) {
-      paginateFriendsRow(row);
-    } else if (row.dataset.v07Paginated) {
+  function persistAvatarCache() {
+    while (avatarCache.size > AVATAR_CACHE_MAX) {
+      avatarCache.delete(avatarCache.keys().next().value);
+    }
+    try {
+      localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify([...avatarCache]));
+    } catch {
+      try {
+        avatarCache.clear();
+        localStorage.removeItem(AVATAR_CACHE_KEY);
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  function applyAvatarSrc(img, src) {
+    if (!img || !src) return;
+    if (img.getAttribute("src") === src) return;
+    img.decoding = "async";
+    img.loading = "eager";
+    img.src = src;
+  }
+
+  function collectAvatarTargets(row, lookaheadPages) {
+    readPersistedAvatarCache();
+    const rRect = row.getBoundingClientRect();
+    const lookahead = Math.max(0, (rRect.width || row.clientWidth || 0) * lookaheadPages);
+    const toFetch = [];
+    const seen = new Set();
+
+    row.querySelectorAll("img[data-uid]").forEach((img) => {
+      if (img.getAttribute("src")) return;
+      const uid = String(img.dataset.uid || "");
+      if (!/^\d+$/.test(uid)) return;
+
+      if (avatarCache.has(uid)) {
+        applyAvatarSrc(img, avatarCache.get(uid));
+        return;
+      }
+
+      const ir = img.getBoundingClientRect();
+      const inWindow =
+        ir.right > rRect.left - lookahead && ir.left < rRect.right + lookahead;
+      if (!inWindow) return;
+      if (seen.has(uid)) return;
+      seen.add(uid);
+      toFetch.push({ uid, img });
+    });
+
+    return toFetch;
+  }
+
+  async function hydrateCarouselAvatars(row, lookaheadPages = 1) {
+    if (!row) return;
+    const targets = collectAvatarTargets(row, lookaheadPages);
+    if (targets.length === 0) return;
+
+    const token = ++avatarFetchToken;
+    const ids = targets.map((t) => t.uid).join(",");
+    let map = null;
+    try {
+      const res = await fetch(`/api/users/avatar-pictures?ids=${ids}`, {
+        credentials: "same-origin",
+      });
+      if (!res.ok) return;
+      map = await res.json();
+    } catch {
+      return;
+    }
+    if (token !== avatarFetchToken || !map || typeof map !== "object") return;
+
+    let wrote = false;
+    Object.entries(map).forEach(([uid, dataUri]) => {
+      const src = String(dataUri || "");
+      if (!src.startsWith("data:image/")) return;
+      avatarCache.set(String(uid), src);
+      wrote = true;
+      row.querySelectorAll(`img[data-uid="${uid}"]`).forEach((el) => {
+        if (!el.getAttribute("src")) applyAvatarSrc(el, src);
+      });
+    });
+    if (wrote) persistAvatarCache();
+  }
+
+  function unwrapFriendsRow(row) {
+    if (!row?.dataset?.v07Paginated) return;
+    const pages = row.querySelectorAll(":scope > .v07-friends-page");
+    if (!pages.length) {
+      delete row.dataset.v07Paginated;
+      return;
+    }
+    row.dataset.v07Mutating = "1";
+    try {
+      pages.forEach((page) => {
+        while (page.firstChild) row.appendChild(page.firstChild);
+        page.remove();
+      });
+      delete row.dataset.v07Paginated;
+      row.classList.remove("vortex07-friends-row-paged");
+      row.scrollLeft = 0;
+    } finally {
+      delete row.dataset.v07Mutating;
+    }
+  }
+
+  function paginateFriendsRow(row) {
+    if (!row) return;
+    if (row.querySelector(":scope > .skel-card")) return;
+
+    const cards = getUniqueFriendCards(row);
+    if (cards.length === 0) return;
+
+    const alreadyPaged = Boolean(row.dataset.v07Paginated);
+    const lastCount = rowCardCounts.get(row) || 0;
+    const pageEls = row.querySelectorAll(":scope > .v07-friends-page");
+
+    if (
+      alreadyPaged &&
+      cards.length === lastCount &&
+      pageEls.length === Math.ceil(cards.length / PAGE_SIZE)
+    ) {
       updateCarouselArrows(row);
+      void hydrateCarouselAvatars(row, 1);
+      return;
     }
-  });
-}
 
-function enhanceFriendsCarousels(root = document) {
-  if (!shouldEnhanceFriendCarousels()) {
-    if (isDedicatedFriendsPage()) removeFriendCarousels(root);
-    return;
+    unwrapFriendsRow(row);
+
+    const ordered = getUniqueFriendCards(row);
+    if (ordered.length === 0) return;
+
+    if (ordered.length <= PAGE_SIZE) {
+      rowCardCounts.set(row, ordered.length);
+      row.classList.remove("vortex07-friends-row-paged");
+      updateCarouselArrows(row);
+      void hydrateCarouselAvatars(row, 0);
+      return;
+    }
+
+    row.dataset.v07Mutating = "1";
+    try {
+      const fragment = document.createDocumentFragment();
+      for (let i = 0; i < ordered.length; i += PAGE_SIZE) {
+        const page = document.createElement("div");
+        page.className = "v07-friends-page";
+        page.dataset.v07PageIndex = String(Math.floor(i / PAGE_SIZE));
+        ordered.slice(i, i + PAGE_SIZE).forEach((card) => page.appendChild(card));
+        fragment.appendChild(page);
+      }
+      while (row.firstChild) row.removeChild(row.firstChild);
+      row.appendChild(fragment);
+
+      row.dataset.v07Paginated = "1";
+      row.classList.add("vortex07-friends-row-paged");
+      row.style.overflowX = "hidden";
+      row.scrollLeft = 0;
+      rowCardCounts.set(row, ordered.length);
+    } finally {
+      delete row.dataset.v07Mutating;
+    }
+
+    updateCarouselArrows(row);
+    void hydrateCarouselAvatars(row, 1);
   }
-  if (root instanceof Element && root.matches?.(".friends-row, .friends-grid")) {
-    bindFriendsRow(root);
-    handleRowUpdate(root);
+
+  function retrofitArrow(btn, glyph) {
+    if (!btn) return;
+    btn.querySelector("svg")?.remove();
+    btn.querySelector("i")?.remove();
+    btn.textContent = glyph;
+    btn.type = "button";
   }
-  ensureFriendsCarousel();
-}
+
+  function updateCarouselArrows(row) {
+    const host = getArrowHost(row);
+    if (!host) return;
+    const prev = host.querySelector(".carousel-prev, .carousel-arrow.carousel-prev");
+    const next = host.querySelector(".carousel-next, .carousel-arrow.carousel-next");
+    retrofitArrow(prev, "«");
+    retrofitArrow(next, "»");
+
+    const pageCount = row.querySelectorAll(":scope > .v07-friends-page").length;
+    const cardCount = getUniqueFriendCards(row).length;
+    const single = pageCount <= 1 && cardCount <= PAGE_SIZE;
+    host.classList.toggle("v07-friends-single", single);
+    row.classList.toggle("v07-friends-single", single);
+
+    if (single) {
+      if (prev) prev.hidden = true;
+      if (next) next.hidden = true;
+      return;
+    }
+
+    const atStart = row.scrollLeft <= 2;
+    const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 2;
+    if (prev) {
+      prev.hidden = false;
+      prev.disabled = atStart;
+    }
+    if (next) {
+      next.hidden = false;
+      next.disabled = atEnd;
+    }
+  }
+
+  function scrollByPage(row, dir) {
+    if (!row) return;
+    const amount = row.clientWidth || row.offsetWidth;
+    // Instant jump — smooth scrolling with many friend cards feels stuck / blank.
+    row.scrollLeft += dir * amount;
+    updateCarouselArrows(row);
+    void hydrateCarouselAvatars(row, 1);
+  }
+
+  function bindFriendsRow(row) {
+    if (!row || boundRows.has(row)) return;
+    boundRows.add(row);
+
+    const observer = new MutationObserver(() => {
+      if (row.dataset.v07Mutating) return;
+      scheduleRowUpdate(row);
+    });
+    observer.observe(row, { childList: true, subtree: false });
+
+    let scrollQueued = false;
+    row.addEventListener(
+      "scroll",
+      () => {
+        if (scrollQueued) return;
+        scrollQueued = true;
+        requestAnimationFrame(() => {
+          scrollQueued = false;
+          updateCarouselArrows(row);
+          void hydrateCarouselAvatars(row, 1);
+        });
+      },
+      { passive: true },
+    );
+
+    const host = getArrowHost(row);
+    if (host && !host.dataset.v07ArrowBound) {
+      host.dataset.v07ArrowBound = "1";
+      const prev = host.querySelector(".carousel-prev");
+      const next = host.querySelector(".carousel-next");
+      prev?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        scrollByPage(row, -1);
+      });
+      next?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        scrollByPage(row, 1);
+      });
+    }
+  }
+
+  function scheduleRowUpdate(row) {
+    if (!row || row.dataset.v07UpdateQueued) return;
+    row.dataset.v07UpdateQueued = "1";
+    setTimeout(() => {
+      delete row.dataset.v07UpdateQueued;
+      paginateFriendsRow(row);
+    }, 0);
+  }
+
+  function isHomeFriendsRow(row) {
+    if (!row?.matches?.(".friends-row, .friends-grid")) return false;
+    if (row.closest(".user-list, .user-grid, #tab-content, .tab-content")) return false;
+    if (row.id === "friends-row") return true;
+    if (row.closest(".home-intro, .home-intro-body")) return true;
+    return Boolean(row.querySelector(".friend-card, a[href*='/users/']"));
+  }
+
+  function enhanceFriendsCarousels() {
+    if (!document.documentElement.classList.contains("vortex07-active")) return;
+    document.querySelectorAll(".friends-row, .friends-grid, #friends-row").forEach((row) => {
+      if (!isHomeFriendsRow(row)) return;
+      bindFriendsRow(row);
+      paginateFriendsRow(row);
+    });
+  }
+
+  function scheduleEnhance() {
+    clearTimeout(enhanceTimer);
+    enhanceTimer = setTimeout(() => {
+      enhanceTimer = null;
+      enhanceFriendsCarousels();
+    }, 60);
+  }
+
+  function start() {
+    scheduleEnhance();
+    if (pageObserver) return;
+    pageObserver = new MutationObserver(scheduleEnhance);
+    pageObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+  }
+
+  global.Vortex07Carousel = {
+    start,
+    enhanceFriendsCarousels,
+    PAGE_SIZE,
+  };
+})(typeof globalThis !== "undefined" ? globalThis : window);

@@ -1,10 +1,6 @@
 {
   "name": "vortex07",
-  "version": "2.6.0",
+  "version": "3.3.5",
   "private": true,
-  "type": "module",
-  "scripts": {
-    "api:deploy": "node scripts/vercel/deploy.js",
-    "api:verify": "node scripts/vercel/verify.js"
-  }
+  "type": "module"
 }

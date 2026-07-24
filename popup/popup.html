@@ -12,11 +12,17 @@
         <span class="popup-titlebar-text">Vortex07</span>
       </div>
 
-      <div class="popup-client popup-about">
+      <div class="popup-client">
         <div class="popup-about-logo-wrap">
-          <img class="popup-about-logo" src="../assets/icons/icon48.png" alt="" width="48" height="48" />
+          <img
+            class="popup-about-logo"
+            src="../assets/icons/icon48.png"
+            alt=""
+            width="48"
+            height="48"
+          />
         </div>
-        <p class="popup-about-tagline">Modern retro playvortex.io</p>
+        <p class="popup-about-tagline">Clean retro playvortex.io</p>
         <p class="popup-ver" id="popupVersion">v…</p>
 
         <fieldset class="popup-group" data-group="quick">
@@ -26,61 +32,48 @@
             <span>Enable Vortex07</span>
           </label>
           <label class="popup-row">
-            <input type="checkbox" id="toggleDarkMode" data-setting="darkMode" />
-            <span>Dark mode</span>
+            <input
+              type="checkbox"
+              id="toggleCatalogAutosave"
+              data-setting="catalogAutosave"
+            />
+            <span>Catalog autosave</span>
           </label>
-          <label class="popup-row">
-            <input type="checkbox" id="toggleUserSearch" data-setting="userSearch" />
-            <span>Smart player search</span>
-          </label>
-          <label class="popup-row">
-            <input type="checkbox" id="toggleFriendRows" data-setting="friendRowCarousels" />
-            <span>Friend row scroll arrows</span>
-          </label>
-          <label class="popup-row">
-            <input type="checkbox" id="toggleIconCache" data-setting="iconCache" />
-            <span>Cache extension icons</span>
+          <label class="popup-row popup-row-select">
+            <span>Online status</span>
+            <select id="selectOnlineVisibility" data-setting="onlineVisibility">
+              <option value="everyone">Everyone</option>
+              <option value="friends">Friends</option>
+              <option value="followers">Followers</option>
+              <option value="nobody">Nobody</option>
+            </select>
           </label>
           <p class="popup-hint" id="saveStatus">Ready</p>
         </fieldset>
 
-        <fieldset class="popup-group popup-features-group">
-          <legend>Includes</legend>
-          <ul class="popup-features" id="popupFeatures">
-            <li>2007 shell, search &amp; hover cards</li>
-            <li>Global rep, leaderboard &amp; game ratings</li>
-            <li>Retro badges, status lines &amp; guestbook</li>
-            <li>Community forum &amp; in-page settings</li>
-          </ul>
-        </fieldset>
-
-        <button type="button" class="popup-open-settings rbx-popup-btn" id="openSettingsTab">
-          Open Vortex07 Settings
-        </button>
-        <p class="popup-hint popup-settings-hint">
-          All options live on playvortex under the <strong>Vortex07</strong> tab (<a href="https://playvortex.io/home#vortex07-settings">/home#vortex07-settings</a>).
-        </p>
-
         <a
-          class="popup-wiki-link"
-          href="https://playvortex.wiki/"
+          class="popup-open-site"
+          href="https://www.playvortex.io/home"
           target="_blank"
           rel="noopener noreferrer"
+          id="openSite"
         >
-          Official Wiki
+          Open playvortex.io
         </a>
+
         <a
-          class="popup-discord-link"
-          href="https://discord.gg/bVq4fTeDVS"
+          class="popup-discord"
+          href="https://discord.gg/QYZS9zdeMr"
           target="_blank"
           rel="noopener noreferrer"
+          id="openDiscord"
         >
-          Vortality Discord
+          Discord community
         </a>
       </div>
 
       <div class="popup-statusbar" id="popupStatusbar">
-        <span id="popupStatus">Fan extension — not affiliated with Vortex</span>
+        <span id="popupStatus">Fan extension — not affiliated</span>
         <span class="popup-statusbar-ver" id="popupStatusVer">v…</span>
       </div>
     </div>

@@ -1,1320 +1,1033 @@
+(function initVortex07Layout(global) {
+  const Theme = global.Vortex07Theme;
+  const Schema = global.Vortex07SettingsSchema;
+  const Ext = global.Vortex07Ext;
 
-let layoutBootTimer = null;
-let cachedSessionUser = null;
+  let currentSettings = { ...Schema.DEFAULT_SETTINGS };
+  let is2007Applied = false;
+  let layoutBootTimer = null;
+  let lastKnownPathname = "";
+  let layoutGuardStarted = false;
 
-async function initVortex07() {
-  logDebug("Starting Vortex07", VORTEX07_VERSION);
-
-  lastKnownPathname = safeString(window.location.pathname);
-
-  await loadKnownBoosterIds();
-  preloadBadgeAssets();
-
-  const data = await storageGet("sync", { vortex07Settings: defaultSettings });
-  currentSettings = normalizeSettings(data.vortex07Settings);
-  logDebug("Loaded settings:", currentSettings);
-
-  const enabled = Boolean(currentSettings.enabled);
-
-  document.documentElement.classList.toggle("vortex07-active", enabled);
-  applyThemePreferences(currentSettings);
-  await syncThemeStylesheet(enabled);
-
-  if (!enabled) {
-    revealBody();
-    logCritical(
-      "Vortex07 is OFF in the popup — enable it to restore the 2007 shell, search, and reputation.",
-    );
-    return;
+  function safeString(value) {
+    return String(value ?? "");
   }
 
-  if (shouldDeferExtensionWork()) return;
+  function isPlayvortexUnavailable() {
+    const root = document.documentElement;
+    const body = document.body;
 
-  cleanupLegacyAuthPageDom();
-  startHoverLoop();
-  startObserver();
-  startProfileBadgeObserver();
-  startLayoutBootRetry();
-
-  void syncPendingReputationVotes().catch((err) => {
-    logRepFailureOnce("Pending rep sync on init failed:", err);
-  });
-}
-
-function startLayoutBootRetry() {
-  if (layoutBootTimer) return;
-
-  let attempts = 0;
-  const maxAttempts = 45;
-
-  const tick = () => {
-    if (!currentSettings.enabled || is2007Applied) {
-      layoutBootTimer = null;
-      return;
+    if (root?.classList.contains("neterror") || body?.classList.contains("neterror")) {
+      return true;
     }
 
-    if (shouldDeferExtensionWork()) {
-      layoutBootTimer = null;
-      revealBody();
-      return;
+    const errorCode = safeString(document.querySelector(".error-code")?.textContent);
+    if (/HTTP ERROR [45]\d\d|ERR_[A-Z_]+|\b52[0-9]\b/i.test(errorCode)) {
+      return true;
     }
 
-    attempts += 1;
-    build2007Layout();
+    const hasSiteChrome = Boolean(
+      document.querySelector(".navbar, .page, .catalog-container, #Container, .wrap"),
+    );
+    if (hasSiteChrome) return false;
 
-    if (is2007Applied) {
-      layoutBootTimer = null;
-      logDebug("Layout boot succeeded on attempt", attempts);
-      return;
+    const title = safeString(document.title);
+    if (/bad gateway|error 52[0-9]|connection timed out|cloudflare|503|504/i.test(title)) {
+      return true;
     }
 
-    if (attempts >= maxAttempts) {
+    if (document.querySelector("#cf-wrapper, .cf-error-overview, #cf-error-details")) {
+      return true;
+    }
+
+    const h1 = safeString(document.querySelector("h1")?.textContent);
+    if (/bad gateway|error/i.test(h1) && /52[0-9]|503|504/.test(document.body?.innerText || "")) {
+      return true;
+    }
+
+    return false;
+  }
+
+  function showDownPage() {
+    if (layoutBootTimer) {
+      clearTimeout(layoutBootTimer);
       layoutBootTimer = null;
-      logCritical(
-        "Layout shell delayed — running search, rep, and layout fixes in fallback mode.",
+    }
+    if (global.Vortex07Down?.show) {
+      return global.Vortex07Down.show();
+    }
+    Theme.revealBody();
+    return true;
+  }
+
+  function isAuthPage() {
+    const path = safeString(window.location.pathname).toLowerCase();
+    if (/\/(login|signin|signup|register|logout)(\/|$)/.test(path)) return true;
+    if (document.getElementById("Container")) return false;
+    if (
+      document.querySelector(
+        ".page, .games-grid, .friends-row, .profile-header, .catalog-container, .game-detail, .dl-hero, .dl-cards",
+      )
+    ) {
+      return false;
+    }
+    const wrap = document.querySelector(".wrap");
+    return Boolean(wrap?.querySelector("input[type='password']"));
+  }
+
+  function isSiteChromeNode(el) {
+    if (!el || el.nodeType !== 1) return true;
+    const tag = el.tagName;
+    if (
+      tag === "SCRIPT" ||
+      tag === "STYLE" ||
+      tag === "LINK" ||
+      tag === "META" ||
+      tag === "NOSCRIPT" ||
+      tag === "TEMPLATE" ||
+      tag === "IFRAME"
+    ) {
+      return true;
+    }
+    if (el.id === "Container" || el.id === "vortex07-down-root") return true;
+    if (
+      el.classList?.contains("vortex07-ext-chrome") ||
+      el.classList?.contains("vortex07-shell-main") ||
+      el.classList?.contains("vortex07-shell-row") ||
+      el.dataset?.vortex07Chrome === "1"
+    ) {
+      return true;
+    }
+    if (el.matches?.("nav.navbar, .navbar, footer.site-footer, .site-footer")) {
+      return true;
+    }
+    return false;
+  }
+
+  function wrapNodesAsPage(nodes, extraClass) {
+    const page = document.createElement("div");
+    page.className =
+      "page vortex07-page-shell" + (extraClass ? " " + extraClass : "");
+    nodes.forEach((el) => page.appendChild(el));
+    const footer = document.querySelector("body > .site-footer, body > footer");
+    if (footer) document.body.insertBefore(page, footer);
+    else document.body.appendChild(page);
+    return page;
+  }
+
+  function takeLoadNotice() {
+    return (
+      document.querySelector("body > .load-notice") ||
+      document.querySelector("#Container #Body > .load-notice") ||
+      null
+    );
+  }
+
+  /** Collect / create main content for any playvortex route. */
+  function collectMainContent() {
+    const inShell = document.querySelector(
+      "#Container #Body > .page, #Container #Body > .catalog-container, #Container #Body > .vortex07-page-shell, #Container #Body > main",
+    );
+    if (inShell) return inShell;
+
+    const knownCandidates = [
+      document.querySelector("body > .page"),
+      document.querySelector("body > .catalog-container"),
+      document.querySelector("body > main.home"),
+      document.querySelector("body > main"),
+      document.querySelector(".page"),
+      document.querySelector(".catalog-container"),
+      document.querySelector("main"),
+    ];
+    const known = knownCandidates.find(
+      (el) => el && !el.closest("#Container"),
+    );
+    if (known) return known;
+
+    const dlParts = [
+      ...document.querySelectorAll(
+        "body > .dl-hero, body > .dl-cards, body > .dl-footer-note",
+      ),
+    ];
+    if (dlParts.length) {
+      return wrapNodesAsPage(dlParts, "vortex07-download-shell");
+    }
+
+    const orphans = [...(document.body?.children || [])].filter(
+      (el) => !isSiteChromeNode(el) && !el.classList?.contains("load-notice"),
+    );
+    if (orphans.length && document.querySelector(".navbar")) {
+      return wrapNodesAsPage(orphans, "vortex07-orphan-shell");
+    }
+
+    return null;
+  }
+
+  function fillBodySlot(bodyEl, mainContent) {
+    if (!bodyEl) return;
+
+    let notice = takeLoadNotice();
+    let keepMain =
+      mainContent ||
+      bodyEl.querySelector(
+        ":scope > .page, :scope > .catalog-container, :scope > .vortex07-page-shell, :scope > main",
       );
-      bootstrapFeaturesWithoutShell();
+
+    // Detach before clearing so we don't destroy the nodes we need
+    if (notice?.parentElement) notice.remove();
+    if (keepMain?.parentElement === bodyEl) keepMain.remove();
+
+    Theme.clearElement(bodyEl);
+    if (notice) bodyEl.appendChild(notice);
+    if (keepMain) bodyEl.appendChild(keepMain);
+  }
+
+  function findLayoutParts() {
+    if (isAuthPage()) {
+      return {
+        navbar: null,
+        siteFooter: null,
+        mainContent: null,
+      };
+    }
+
+    return {
+      navbar: document.querySelector(".navbar"),
+      siteFooter: document.querySelector(".site-footer"),
+      mainContent: collectMainContent(),
+    };
+  }
+
+  /** Pull SPA-replaced content back into #Body and keep native chrome hidden. */
+  function adoptPageIntoShell() {
+    const container = document.getElementById("Container");
+    const bodyEl = document.getElementById("Body");
+    if (!container || !bodyEl) return false;
+
+    const bodyHasContent = Boolean(
+      bodyEl.querySelector(
+        ":scope > .page, :scope > .catalog-container, :scope > .vortex07-page-shell, :scope > main",
+      ),
+    );
+
+    let orphan =
+      document.querySelector("body > .page") ||
+      document.querySelector("body > .catalog-container") ||
+      document.querySelector("body > main") ||
+      document.querySelector("body > .vortex07-page-shell");
+
+    // Only scoop loose body nodes when #Body is empty — never steal Discord rails
+    // or other extension chrome into the page slot (that wiped home content).
+    if (!orphan && !bodyHasContent) {
+      const dlParts = [
+        ...document.querySelectorAll(
+          "body > .dl-hero, body > .dl-cards, body > .dl-footer-note",
+        ),
+      ];
+      if (dlParts.length) {
+        orphan = wrapNodesAsPage(dlParts, "vortex07-download-shell");
+      }
+    }
+
+    if (!orphan && !bodyHasContent) {
+      const loose = [...document.body.children].filter(
+        (el) =>
+          !isSiteChromeNode(el) &&
+          el !== container &&
+          !el.classList?.contains("load-notice"),
+      );
+      if (loose.length) {
+        orphan = wrapNodesAsPage(loose, "vortex07-orphan-shell");
+      }
+    }
+
+    if (orphan || document.querySelector("body > .load-notice")) {
+      fillBodySlot(bodyEl, orphan || null);
+    }
+
+    hideNativeChrome(
+      document.querySelector(".navbar"),
+      document.querySelector(".site-footer"),
+    );
+
+    return true;
+  }
+
+  function hideNativeChrome(navbar, siteFooter) {
+    if (navbar && !navbar.classList.contains("vortex07-native-navbar-hidden")) {
+      navbar.classList.add("vortex07-native-navbar-hidden");
+      navbar.style.cssText =
+        "position:absolute!important;left:-9999px!important;top:0!important;" +
+        "width:1px!important;height:1px!important;overflow:hidden!important;" +
+        "opacity:0!important;pointer-events:none!important;";
+    }
+    if (siteFooter && siteFooter.style.display !== "none") {
+      siteFooter.style.display = "none";
+    }
+  }
+
+  function createHeader() {
+    const headerEl = document.createElement("div");
+    headerEl.id = "Header";
+
+    const banner = document.createElement("div");
+    banner.id = "Banner";
+
+    const options = document.createElement("div");
+    options.id = "Options";
+
+    const auth = document.createElement("div");
+    auth.id = "Authentication";
+
+    const guest = document.createElement("span");
+    guest.className = "vortex07-auth-label";
+    guest.textContent = "Welcome!";
+    auth.appendChild(guest);
+    options.appendChild(auth);
+
+    const logoSlot = document.createElement("div");
+    logoSlot.id = "Logo";
+
+    const alertsSlot = document.createElement("div");
+    alertsSlot.id = "Alerts";
+
+    banner.appendChild(options);
+    banner.appendChild(logoSlot);
+    banner.appendChild(alertsSlot);
+
+    const navigationSlot = document.createElement("div");
+    navigationSlot.className = "Navigation";
+
+    headerEl.appendChild(banner);
+    headerEl.appendChild(navigationSlot);
+
+    return { headerEl, logoSlot, alertsSlot, navigationSlot, authSlot: auth };
+  }
+
+  function isDiscordNavItem(el) {
+    if (!el) return false;
+    const href = safeString(el.getAttribute?.("href")).toLowerCase();
+    const title = safeString(el.getAttribute?.("title")).toLowerCase();
+    const label = navLabelFromNative(el).toLowerCase();
+    return (
+      href.includes("discord") ||
+      title.includes("discord") ||
+      label === "discord"
+    );
+  }
+
+  /** Classic stack: Header → Body → Footer (centered shell). Idempotent — no DOM churn. */
+  function ensureShellLayout(container) {
+    if (!container) return null;
+
+    const unwrap = (sel) => {
+      const wrap = container.querySelector(sel);
+      if (!wrap) return;
+      while (wrap.firstChild) {
+        container.insertBefore(wrap.firstChild, wrap);
+      }
+      wrap.remove();
+    };
+
+    unwrap(":scope > .vortex07-shell-main");
+    unwrap(":scope > .vortex07-shell-row");
+
+    container
+      .querySelectorAll(".vortex07-discord-rail")
+      .forEach((el) => el.remove());
+
+    const header =
+      document.getElementById("Header") || container.querySelector("#Header");
+    const bodyEl =
+      document.getElementById("Body") || container.querySelector("#Body");
+    const footer =
+      document.getElementById("Footer") ||
+      container.querySelector("#Footer, .vortex07-footer");
+
+    const ordered =
+      header?.parentElement === container &&
+      bodyEl?.parentElement === container &&
+      (!footer || footer.parentElement === container) &&
+      header.nextElementSibling === bodyEl &&
+      (!footer || bodyEl.nextElementSibling === footer);
+
+    if (!ordered) {
+      if (header) container.appendChild(header);
+      if (bodyEl) container.appendChild(bodyEl);
+      if (footer) container.appendChild(footer);
+    }
+
+    return container;
+  }
+
+  function purgeDiscordSideBanners() {
+    document
+      .querySelectorAll(".vortex07-discord-rail")
+      .forEach((el) => el.remove());
+  }
+
+  function isSignOutNavItem(el) {
+    if (!el) return false;
+    if (el.id === "logout-btn") return true;
+    const title = safeString(el.getAttribute?.("title")).toLowerCase();
+    const text = safeString(el.textContent).toLowerCase().replace(/\s+/g, " ");
+    const href = safeString(el.getAttribute?.("href")).toLowerCase();
+    return (
+      title.includes("sign out") ||
+      text.includes("sign out") ||
+      text.includes("signout") ||
+      text.includes("log out") ||
+      href.includes("/logout") ||
+      href.includes("signout")
+    );
+  }
+
+  function navLabelFromNative(el) {
+    if (!el) return "";
+    if (el.id === "my-profile-btn" || el.classList?.contains("navbar-avatar")) {
+      return "My Vortex";
+    }
+    const title = safeString(el.getAttribute("title")).trim();
+    if (title) return title;
+    const href = safeString(el.getAttribute("href"));
+    if (/\/catalog/i.test(href)) return "Catalog";
+    if (/\/download/i.test(href)) return "Download";
+    if (/\/home\/?$/i.test(href) || href === "/") return "Home";
+    if (/\/settings/i.test(href)) return "Settings";
+    if (/\/social/i.test(href)) return "Social";
+    if (/discord/i.test(href)) return "Discord";
+    if (/\/users\/\d+\/profile/i.test(href)) return "My Vortex";
+    const text = safeString(el.textContent).replace(/\s+/g, " ").trim();
+    return text || "Link";
+  }
+
+  function wireNavForward(shellEl, nativeEl) {
+    if (!shellEl || !nativeEl || shellEl === nativeEl) return;
+    if (shellEl.dataset.vortex07Wired === "1") return;
+    shellEl.dataset.vortex07Wired = "1";
+    shellEl.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const href = safeString(nativeEl.getAttribute?.("href"));
+      if (href && href !== "#" && !href.toLowerCase().startsWith("javascript:")) {
+        window.location.assign(href);
+        return;
+      }
+      if (typeof nativeEl.click === "function") nativeEl.click();
+    });
+  }
+
+  function appendNavItem(parent, link) {
+    link.classList.add("MenuItem", "vortex07-nav-tab");
+    parent.appendChild(link);
+  }
+
+  function makeShellTab(nativeEl) {
+    const label = navLabelFromNative(nativeEl);
+    const href = nativeEl.getAttribute?.("href");
+    const isProfile =
+      nativeEl.id === "my-profile-btn" ||
+      nativeEl.classList?.contains("navbar-avatar") ||
+      label === "My Vortex";
+
+    const tab = document.createElement("a");
+    if (href && href !== "#") {
+      tab.href = href;
+      if (nativeEl.target) tab.target = nativeEl.target;
+      if (nativeEl.rel) tab.rel = nativeEl.rel;
+    } else {
+      tab.href = "#";
+      wireNavForward(tab, nativeEl);
+    }
+
+    if (isProfile) tab.dataset.vortex07Nav = "profile";
+
+    tab.textContent = label;
+    tab.title = label;
+    return tab;
+  }
+
+  function rebuildNavigation(_ignored, navigationSlot) {
+    Theme.clearElement(navigationSlot);
+
+    const tabs = document.createElement("div");
+    tabs.className = "vortex07-nav-tabs";
+    navigationSlot.appendChild(tabs);
+
+    const seenLabels = new Set();
+    const addTab = (nativeEl) => {
+      if (!nativeEl || isSignOutNavItem(nativeEl) || isDiscordNavItem(nativeEl)) {
+        return;
+      }
+      const label = navLabelFromNative(nativeEl);
+      const key = label.toLowerCase();
+      // Download lives on the topbar as a yellow CTA, not in the purple nav
+      if (key === "download" || /\/download/i.test(safeString(nativeEl.getAttribute?.("href")))) {
+        return;
+      }
+      if (seenLabels.has(key)) return;
+      seenLabels.add(key);
+      appendNavItem(tabs, makeShellTab(nativeEl));
+    };
+
+    // Primary destinations from the new pill cluster
+    document
+      .querySelectorAll(".navbar .navbar-pill .navbar-pill-btn")
+      .forEach(addTab);
+
+    // Utility links from icon actions (Settings, Profile) — Discord moved to side rails
+    document
+      .querySelectorAll(
+        ".navbar .navbar-actions .navbar-icon-btn, .navbar .navbar-actions .navbar-avatar, .navbar .navbar-actions a, .navbar .navbar-actions button",
+      )
+      .forEach(addTab);
+
+    // Ensure Home exists even if pill missing on some routes
+    if (!seenLabels.has("home")) {
+      const home = document.createElement("a");
+      home.href = "/home";
+      home.className = "MenuItem vortex07-nav-tab";
+      home.textContent = "Home";
+      tabs.insertBefore(home, tabs.firstChild);
+    }
+
+    // Search on the right (new UI has no submit button)
+    const searchHost = document.createElement("div");
+    searchHost.className = "vortex07-nav-search";
+    const nativeForm = document.querySelector(
+      ".navbar .navbar-search form, #search-form",
+    );
+    if (nativeForm) {
+      const cloneForm = nativeForm.cloneNode(true);
+      cloneForm.id = "v07-search-form";
+      cloneForm.querySelectorAll("[id]").forEach((el) => {
+        el.id = "v07-" + el.id;
+      });
+      cloneForm.querySelectorAll("i, svg, .navbar-search-icon").forEach((el) => {
+        el.remove();
+      });
+
+      let input = cloneForm.querySelector("input[type='text'], input[name='q'], input");
+      if (input) {
+        input.id = "v07-search-input";
+        input.placeholder = input.placeholder || "Search players...";
+      }
+
+      let button = cloneForm.querySelector("button[type='submit'], button");
+      if (!button) {
+        button = document.createElement("button");
+        button.type = "submit";
+        button.textContent = "Search";
+        cloneForm.appendChild(button);
+      } else {
+        button.type = "submit";
+        button.textContent = "Search";
+      }
+
+      cloneForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = input?.value?.trim() || "";
+        if (q) window.location.href = "/search?q=" + encodeURIComponent(q);
+      });
+
+      searchHost.appendChild(cloneForm);
+    }
+    navigationSlot.appendChild(searchHost);
+  }
+
+  function mountSignOutLink(authSlot) {
+    Theme.clearElement(authSlot);
+
+    const label = document.createElement("span");
+    label.className = "vortex07-auth-label";
+
+    const nativeLogout = document.querySelector(".navbar #logout-btn");
+    const nativeProfile = document.querySelector(".navbar #my-profile-btn");
+    const loggedIn = Boolean(nativeLogout || nativeProfile);
+
+    if (loggedIn) {
+      label.textContent = "Logged in";
+      authSlot.appendChild(label);
+
+      if (nativeLogout) {
+        const link = document.createElement("a");
+        link.href = "#";
+        link.className = "vortex07-signout-link MenuItem";
+        link.textContent = "Sign Out";
+        wireNavForward(link, nativeLogout);
+        authSlot.appendChild(document.createTextNode(" "));
+        authSlot.appendChild(link);
+      }
+    } else {
+      label.textContent = "Welcome!";
+      authSlot.appendChild(label);
+    }
+  }
+
+  function findDownloadHref() {
+    const candidates = document.querySelectorAll(
+      'a[href*="download"], .vortex07-nav-tabs a, .Navigation a, .navbar a',
+    );
+    for (const a of candidates) {
+      const href = safeString(a.getAttribute("href"));
+      if (/download\.php|\/download\/?/i.test(href)) return href;
+    }
+    return "/download.php";
+  }
+
+  /** Yellow Download CTA on the banner (classic Roblox header placement). */
+  function mountTopbarDownload(alertsSlot) {
+    const slot =
+      alertsSlot ||
+      document.querySelector("#Container #Alerts") ||
+      document.getElementById("Alerts");
+    if (!slot) return null;
+
+    // Pull Download out of the purple nav if the PHP header still has it
+    document
+      .querySelectorAll(
+        '.vortex07-nav-tabs a[href*="download"], .Navigation a[href*="download"]',
+      )
+      .forEach((a) => a.remove());
+
+    let btn = slot.querySelector("a.vortex07-topbar-download");
+    if (!btn) {
+      btn = document.createElement("a");
+      btn.className = "vortex07-topbar-download";
+      const chip = slot.querySelector(".vortex07-theme-chip");
+      if (chip) {
+        slot.insertBefore(btn, chip);
+      } else if (!slot.childNodes.length) {
+        slot.appendChild(btn);
+      } else {
+        slot.insertBefore(btn, slot.firstChild);
+      }
+    }
+
+    btn.href = findDownloadHref();
+    btn.title = "Download";
+    btn.setAttribute("aria-label", "Download");
+    // Image button: empty text, CSS shows yellow asset
+    btn.textContent = "";
+    return btn;
+  }
+
+  function createClassicFooter() {
+    const footer = document.createElement("div");
+    footer.id = "Footer";
+    footer.className = "vortex07-footer";
+
+    const legal = document.createElement("p");
+    legal.className = "Legalese";
+    legal.append(
+      document.createTextNode(
+        'Vortex, "Online Building Toy", characters, logos, names, and all related indicia are trademarks of ',
+      ),
+    );
+    const corp = document.createElement("a");
+    corp.href = "javascript:void(0);";
+    corp.textContent = "Vortex Corporation";
+    legal.appendChild(corp);
+    legal.append(document.createTextNode(", ©2007. Patents pending."));
+    legal.appendChild(document.createElement("br"));
+    legal.append(
+      document.createTextNode("Enhanced by Vortex07 — fan extension, not affiliated."),
+    );
+
+    const links = document.createElement("p");
+    links.className = "FooterNav";
+
+    const nativeLinks = document.querySelectorAll(".site-footer a");
+    if (nativeLinks.length) {
+      [...nativeLinks].forEach((native, i) => {
+        if (i > 0) links.append(document.createTextNode(" | "));
+        const a = document.createElement("a");
+        a.href = native.getAttribute("href") || "#";
+        a.textContent = safeString(native.textContent).trim();
+        if (a.href.startsWith("http")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
+        links.appendChild(a);
+      });
+    } else {
+      [
+        ["/tos", "Terms of Service"],
+        ["/privacy", "Privacy Policy"],
+        ["https://playvortex.wiki/", "Wiki"],
+      ].forEach(([href, text], i) => {
+        if (i > 0) links.append(document.createTextNode(" | "));
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = text;
+        links.appendChild(a);
+      });
+    }
+
+    footer.appendChild(legal);
+    footer.appendChild(links);
+    return footer;
+  }
+
+  function markActiveNavTab() {
+    const path = safeString(window.location.pathname).toLowerCase();
+    document.querySelectorAll("#Container .Navigation .MenuItem").forEach((el) => {
+      const href = safeString(el.getAttribute("href")).toLowerCase();
+      let active = false;
+      if (href && href !== "#") {
+        const clean = href.replace(/\/$/, "") || "/";
+        const cleanPath = path.replace(/\/$/, "") || "/";
+        active = cleanPath === clean || cleanPath.startsWith(clean + "/");
+      }
+      el.classList.toggle("vortex07-nav-active", Boolean(active));
+    });
+  }
+
+  function enhanceAuthPageChrome() {
+    document.body?.classList.add("vortex07-auth-page");
+    document.querySelectorAll(".wrap .btn, .wrap .btn-discord").forEach((el) => {
+      el.classList.add("rbx-2007-btn");
+    });
+  }
+
+  function build2007Layout() {
+    if (is2007Applied || !currentSettings.enabled) return;
+
+    if (isPlayvortexUnavailable()) {
+      showDownPage();
       return;
     }
 
-    layoutBootTimer = setTimeout(tick, 1000);
-  };
+    if (isAuthPage()) {
+      enhanceAuthPageChrome();
+      Theme.revealBody();
+      return;
+    }
 
-  tick();
-}
+    if (document.getElementById("Container")) {
+      is2007Applied = true;
+      adoptPageIntoShell();
+      Theme.ensureShellLogo();
+      Theme.syncThemeStylesheet?.(true);
+      purgeDiscordSideBanners();
+      ensureShellLayout(document.getElementById("Container"));
+      mountTopbarDownload();
+      markActiveNavTab();
+      global.Vortex07Carousel?.enhanceFriendsCarousels?.();
+      global.Vortex07Badges?.enhance?.();
+      global.Vortex07Reputation?.enhance?.();
+      global.Vortex07Bio?.enhance?.();
+      global.Vortex07PageSettings?.enhance?.();
+      global.Vortex07Legal?.enhance?.();
+      Theme.revealBody();
+      enhanceGameDetailPage();
+      return;
+    }
 
-if (globalThis.Vortex07Ext?.onStorageChanged) {
-  try {
-    globalThis.Vortex07Ext.onStorageChanged((changes, namespace) => {
-      if (!isExtensionContextAlive()) return;
-      if (namespace !== "sync" || !changes.vortex07Settings) return;
+    const { navbar, siteFooter, mainContent } = findLayoutParts();
+    if (!navbar || !mainContent) return;
+
+    // Already inside shell
+    if (mainContent.closest("#Container")) {
+      is2007Applied = true;
+      adoptPageIntoShell();
+      purgeDiscordSideBanners();
+      ensureShellLayout(document.getElementById("Container"));
+      mountTopbarDownload();
+      global.Vortex07Badges?.enhance?.();
+      global.Vortex07Reputation?.enhance?.();
+      global.Vortex07Bio?.enhance?.();
+      global.Vortex07PageSettings?.enhance?.();
+      global.Vortex07Legal?.enhance?.();
+      Theme.revealBody();
+      return;
+    }
+
+    const container = document.createElement("div");
+    container.id = "Container";
+
+    const header = createHeader();
+    mountSignOutLink(header.authSlot);
+    Theme.clearElement(header.logoSlot);
+    Theme.applyBrandLogo(header.logoSlot);
+    rebuildNavigation(null, header.navigationSlot);
+    mountTopbarDownload(header.alertsSlot);
+
+    container.appendChild(header.headerEl);
+
+    const bodyContainer = document.createElement("div");
+    bodyContainer.id = "Body";
+    fillBodySlot(bodyContainer, mainContent);
+    container.appendChild(bodyContainer);
+    container.appendChild(createClassicFooter());
+
+    const body = document.body;
+    if (!body) return;
+
+    body.insertBefore(container, body.firstChild);
+
+    hideNativeChrome(navbar, siteFooter);
+    purgeDiscordSideBanners();
+    ensureShellLayout(container);
+    markActiveNavTab();
+    global.Vortex07Carousel?.start?.();
+    enhanceGameDetailPage();
+    global.Vortex07Catalog?.enhanceCatalogPage?.();
+    global.Vortex07Badges?.enhance?.();
+    global.Vortex07Reputation?.enhance?.();
+    global.Vortex07Bio?.enhance?.();
+    global.Vortex07PageSettings?.enhance?.();
+    global.Vortex07Legal?.enhance?.();
+
+    is2007Applied = true;
+    Theme.revealBody();
+  }
+
+  function startLayoutBootRetry() {
+    if (layoutBootTimer) return;
+
+    let attempts = 0;
+    const maxAttempts = 45;
+
+    const tick = () => {
+      if (!currentSettings.enabled) {
+        layoutBootTimer = null;
+        Theme.revealBody();
+        return;
+      }
+
+      if (is2007Applied || document.getElementById("Container")) {
+        layoutBootTimer = null;
+        return;
+      }
+
+      attempts += 1;
+      build2007Layout();
+
+      if (is2007Applied) {
+        layoutBootTimer = null;
+        return;
+      }
+
+      if (attempts >= maxAttempts) {
+        layoutBootTimer = null;
+        Theme.revealBody();
+        return;
+      }
+
+      layoutBootTimer = setTimeout(tick, 1000);
+    };
+
+    tick();
+  }
+
+  function enhanceGameDetailPage() {
+    const page =
+      document.querySelector("#Body .page:has(> .game-banner)") ||
+      document.querySelector("#Body .page:has(.game-banner)");
+    if (!page) return;
+
+    const stats = page.querySelector(".game-detail-stats");
+    const about = page.querySelector(".game-description-box");
+    if (!stats || !about) return;
+
+    // OG place pages put visits/playing under the description block
+    if (stats.previousElementSibling !== about) {
+      about.after(stats);
+    }
+    stats.classList.add("vortex07-game-stats-bar");
+  }
+
+  function onSpaNavigation() {
+    const path = safeString(window.location.pathname);
+    const pathChanged = path !== lastKnownPathname;
+    lastKnownPathname = path;
+
+    if (!currentSettings.enabled) return;
+
+    if (isPlayvortexUnavailable()) {
+      showDownPage();
+      return;
+    }
+
+    if (isAuthPage()) {
+      enhanceAuthPageChrome();
+      Theme.revealBody();
+      return;
+    }
+
+    const container = document.getElementById("Container");
+    if (container) {
+      const hadOrphan = Boolean(
+        document.querySelector(
+          "body > .page, body > .catalog-container, body > main, body > .vortex07-page-shell, body > .load-notice, body > .dl-hero",
+        ),
+      );
+      if (hadOrphan || pathChanged) {
+        adoptPageIntoShell();
+        ensureShellLayout(container);
+      } else {
+        hideNativeChrome(
+          document.querySelector(".navbar"),
+          document.querySelector(".site-footer"),
+        );
+      }
+
+      if (pathChanged) {
+        const navSlot = container.querySelector(".Navigation");
+        if (navSlot) rebuildNavigation(null, navSlot);
+        mountSignOutLink(container.querySelector("#Authentication"));
+        Theme.ensureShellLogo();
+        markActiveNavTab();
+        global.Vortex07Carousel?.enhanceFriendsCarousels?.();
+        global.Vortex07Badges?.enhance?.();
+      }
+      enhanceGameDetailPage();
+      global.Vortex07Catalog?.enhanceCatalogPage?.();
+      global.Vortex07Badges?.enhance?.();
+      global.Vortex07Reputation?.enhance?.();
+      global.Vortex07Bio?.enhance?.();
+      global.Vortex07PageSettings?.enhance?.();
+      global.Vortex07Legal?.enhance?.();
+      return;
+    }
+
+    is2007Applied = false;
+    build2007Layout();
+  }
+
+  function startLayoutGuard() {
+    if (layoutGuardStarted) return;
+    layoutGuardStarted = true;
+
+    let scheduled = false;
+    let debounceTimer = null;
+    const schedule = () => {
+      if (scheduled) return;
+      scheduled = true;
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        scheduled = false;
+        if (!currentSettings.enabled) return;
+        onSpaNavigation();
+        if (!document.getElementById("Container") && !isAuthPage()) {
+          is2007Applied = false;
+          build2007Layout();
+        }
+      }, 50);
+    };
+
+    const observer = new MutationObserver((mutations) => {
+      // Ignore churn inside the shell body (avatars, carousel, site JS)
+      const relevant = mutations.some((m) => {
+        const t = m.target;
+        if (!t || t.nodeType !== 1) {
+          // childList on text nodes — check parent
+          const p = t?.parentElement;
+          if (p?.closest?.("#Body, .vortex07-nav-tabs, .vortex07-footer")) return false;
+          return Boolean(
+            document.querySelector(
+              "body > .page, body > .catalog-container, body > main, body > .load-notice, body > .dl-hero",
+            ),
+          );
+        }
+        if (t.closest?.("#Body, .vortex07-nav-tabs, #Footer, .vortex07-footer, #Banner")) {
+          return false;
+        }
+        if (t.id === "Container" || t.closest?.("#Container")) {
+          // Only care if a page root appeared under body, not shell-internal moves
+          return Boolean(
+            document.querySelector(
+              "body > .page, body > .catalog-container, body > main, body > .load-notice, body > .dl-hero",
+            ),
+          );
+        }
+        return true;
+      });
+      if (relevant) schedule();
+    });
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
+
+    const wrapHistory = (method) => {
+      const original = history[method];
+      if (typeof original !== "function") return;
+      history[method] = function (...args) {
+        const result = original.apply(this, args);
+        queueMicrotask(schedule);
+        return result;
+      };
+    };
+    wrapHistory("pushState");
+    wrapHistory("replaceState");
+    window.addEventListener("popstate", schedule);
+  }
+
+  async function initVortex07() {
+    lastKnownPathname = safeString(window.location.pathname);
+
+    const data = await Ext.storageGet("sync", {
+      vortex07Settings: Schema.DEFAULT_SETTINGS,
+    });
+    currentSettings = Schema.normalizeSettings(data.vortex07Settings);
+
+    Theme.applyThemePreferences(currentSettings);
+
+    if (!currentSettings.enabled) {
+      Theme.revealBody();
+      return;
+    }
+
+    const tryDown = () => {
+      if (isPlayvortexUnavailable()) {
+        showDownPage();
+        return true;
+      }
+      return false;
+    };
+
+    if (document.body) {
+      if (tryDown()) return;
+    } else {
+      document.addEventListener(
+        "DOMContentLoaded",
+        () => {
+          if (tryDown()) return;
+          build2007Layout();
+        },
+        { once: true },
+      );
+    }
+
+    startLayoutBootRetry();
+    startLayoutGuard();
+    global.Vortex07Carousel?.start?.();
+
+    if (document.body) {
+      build2007Layout();
+    }
+  }
+
+  Ext.onStorageChanged((changes, namespace) => {
+    if (namespace !== "sync" || !changes.vortex07Settings) return;
 
     const oldSettings = currentSettings;
-    const newSettings = normalizeSettings(changes.vortex07Settings.newValue);
-
+    const newSettings = Schema.normalizeSettings(changes.vortex07Settings.newValue);
     currentSettings = newSettings;
 
-    logDebug("Settings changed:", currentSettings);
-
-    const enabledChanged = oldSettings.enabled !== newSettings.enabled;
-    const navChanged = oldSettings.customNav !== newSettings.customNav;
-    const themeChanged = oldSettings.darkMode !== newSettings.darkMode;
-
-    if (enabledChanged || navChanged) {
+    if (oldSettings.enabled !== newSettings.enabled) {
       location.reload();
       return;
     }
 
-    if (themeChanged) {
-      applyThemePreferences(newSettings);
-    }
-
-    if (oldSettings.iconCache !== newSettings.iconCache) {
-      extensionAssetUrlCache.clear();
-    }
-
-    updateFooterState();
-    updateRetroButtonState();
-
-    if (oldSettings.friendRowCarousels !== newSettings.friendRowCarousels) {
-      if (newSettings.friendRowCarousels) enhanceFriendsCarousels();
-      else removeFriendCarousels();
-    }
-
-    if (currentSettings.userSearch) ensureSearchSystem();
-    else removeUserSearch();
-
-    ensureVertexWallet();
-
-    const forumChanged = oldSettings.showForum !== newSettings.showForum;
-    if (forumChanged) {
-      const navActions = document.querySelector(
-        "#Container .Navigation .navbar-actions",
-      );
-      injectVortex07ExtensionNavs(navActions);
-      syncVortex07ExtensionVisibility();
-    }
-  });
-  } catch (err) {
-    if (isContextInvalidatedError(err)) shutdownStaleContentScript("storage.onChanged");
-  }
-}
-
-function cloneShellNavActions(navActions) {
-  if (!navActions) return null;
-
-  const clone = navActions.cloneNode(true);
-  clone.classList.add("vortex07-nav-actions-clone");
-
-  clone.querySelectorAll("#my-profile-btn").forEach((el) => {
-    el.dataset.vortex07Nav = "profile";
-    el.textContent = "My Vortex";
+    Theme.applyThemePreferences(newSettings);
+    global.Vortex07Catalog?.syncAutosaveMode?.(newSettings.catalogAutosave !== false);
+    global.Vortex07PageSettings?.scheduleEnhance?.();
   });
 
-  clone.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-  return clone;
-}
-
-function hideNativeChrome(navbar, siteFooter) {
-  if (navbar) {
-    navbar.classList.add("vortex07-native-navbar-hidden");
-    navbar.style.cssText =
-      "position:absolute!important;left:-9999px!important;top:0!important;width:1px!important;height:1px!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;";
-  }
-
-  if (siteFooter) siteFooter.style.display = "none";
-}
-function isAuthPage() {
-  const path = safeString(window.location.pathname).toLowerCase();
-  if (/\/(login|signin|signup|register|logout)(\/|$)/.test(path)) return true;
-  if (document.getElementById("Container")) return false;
-  if (
-    document.querySelector(
-      ".games-section, .games-grid, .friends-section, .profile-header, .catalog-container, .game-detail",
-    )
-  ) {
-    return false;
-  }
-  const wrap = document.querySelector(".wrap");
-  return Boolean(wrap?.querySelector("input[type='password']"));
-}
-
-function findLayoutParts() {
-  if (isAuthPage()) {
-    return {
-      navbar: null,
-      navActions: null,
-      logoLink: null,
-      siteFooter: null,
-      mainContent: null,
-    };
-  }
-
-  const mainContent =
-    document.querySelector(".page") ||
-    document.querySelector(".catalog-container") ||
-    document.querySelector("main.home") ||
-    document.querySelector("main");
-
-  return {
-    navbar: document.querySelector(".navbar"),
-    navActions: document.querySelector(".navbar-actions"),
-    logoLink: document.querySelector(".navbar-logo"),
-    siteFooter: document.querySelector(".site-footer"),
-    mainContent,
-  };
-}
-
-function build2007Layout() {
-  if (is2007Applied || !currentSettings.enabled || shouldDeferExtensionWork()) return;
-
-  if (isAuthPage()) {
-    enhanceAuthPageChrome();
-    revealBody();
-    return;
-  }
-
-  if (document.getElementById("Container")) {
-    is2007Applied = true;
-    bodyContainer = document.getElementById("Body");
-    revealBody();
-    ensureSearchSystem();
-    ensureVertexWallet();
-    injectReputationWidget();
-    injectGameRatingWidget();
-    scheduleGlobalRepBadges();
-    runThrottledLayoutEnhancements();
-    wireShellNavControls(document.querySelector(".navbar .navbar-actions"));
-    ensureShellLogo();
-    refreshShellAuthBanner();
-    markActiveNavTab();
-    if (!layoutGuardStarted) startLayoutGuard();
-    if (!window.__vortex07SettingsRouting) startVortex07SettingsRouting();
-    syncVortex07SettingsVisibility();
-    syncAttackModeBanner();
-    return;
-  }
-
-  let { navbar, navActions, logoLink, siteFooter, mainContent } =
-    findLayoutParts();
-
-  if (window.location.pathname === "/download" && !mainContent) {
-    const dlContent = document.querySelectorAll(
-      ".dl-hero, .dl-cards, .dl-footer-note",
-    );
-    if (dlContent.length > 0) {
-      mainContent = document.createElement("div");
-      mainContent.className = "page";
-      dlContent.forEach((el) => mainContent.appendChild(el));
-    }
-  }
-
-  if (!mainContent) {
-    const authWrap =
-      document.querySelector(".wrap") &&
-      !document.querySelector(".navbar, .page, .catalog-container, main");
-    if (authWrap) {
-      enhanceAuthPageChrome();
-      revealBody();
-    }
-    return;
-  }
-
-  if (!document.body) return;
-
-  let signOutLink = null;
-  let shellNavActions = cloneShellNavActions(navActions);
-
-  if (shellNavActions && currentSettings.customNav) {
-    signOutLink = rebuildNavigation(shellNavActions);
-  } else if (shellNavActions) {
-    const split = splitNavActions(shellNavActions);
-    signOutLink = split.signOutLink;
-    shellNavActions.textContent = "";
-    split.navItems.forEach((link) => shellNavActions.appendChild(link));
-    softenNavigation(shellNavActions);
-  }
-
-  const container = document.createElement("div");
-  container.id = "Container";
-
-  const header = createHeader();
-  mountSignOutLink(signOutLink, header.authSlot);
-  clearElement(header.logoSlot);
-  applyBrandLogo(header.logoSlot);
-  if (shellNavActions) header.navigationSlot.appendChild(shellNavActions);
-
-  container.appendChild(header.headerEl);
-  ensureSearchSystem();
-
-  bodyContainer = document.createElement("div");
-  bodyContainer.id = "Body";
-  bodyContainer.appendChild(mainContent);
-  container.appendChild(bodyContainer);
-
-  if (currentSettings.classicFooter)
-    container.appendChild(createClassicFooter());
-
-  document.body.insertBefore(container, document.body.firstChild);
-
-  is2007Applied = true;
-  revealBody();
-
-  hideNativeChrome(navbar, siteFooter);
-  wireShellNavControls(navActions);
-  refreshShellAuthBanner();
-  markActiveNavTab();
-
-  updateRetroButtonState();
-  enhanceLegacyStatusLabels();
-  flattenCarousels();
-  enhanceFriendsCarousels();
-  compressHeroSections();
-  normalizeFriendTiles();
-  normalizeProfileLayout();
-  normalizeAvatarImages();
-  normalizeOnlineIndicators();
-  syncPageRouteClasses();
-  enhanceSurfaceChrome();
-  enhanceRetroBadges();
-  injectReputationWidget();
-  injectGameRatingWidget();
-  scheduleGlobalRepBadges();
-  ensureSearchSystem();
-  ensureVertexWallet();
-  startLayoutGuard();
-  startVortex07SettingsRouting();
-  syncVortex07SettingsVisibility();
-
-  logDebug("2007 layout applied");
-}
-
-function isSignOutNavItem(el) {
-  if (!el) return false;
-  const text = safeLower(el.textContent);
-  const href = safeLower(el.getAttribute?.("href") || "");
-  return (
-    text.includes("sign out") ||
-    text.includes("signout") ||
-    text.includes("log out") ||
-    href.includes("/logout") ||
-    href.includes("signout")
-  );
-}
-
-function splitNavActions(navActions) {
-  const navItems = [];
-  let signOutLink = null;
-
-  if (!navActions) return { navItems, signOutLink };
-
-  Array.from(navActions.children).forEach((link) => {
-    if (!link || !link.tagName) return;
-    if (link.classList?.contains("Separator")) return;
-    if (isSignOutNavItem(link)) {
-      signOutLink = link;
-      return;
-    }
-    navItems.push(link);
+  initVortex07().catch(() => {
+    Theme.revealBody();
   });
-
-  return { navItems, signOutLink };
-}
-
-function mountSignOutLink(signOutLink, authSlot) {
-  if (!signOutLink || !authSlot) return;
-
-  signOutLink.classList.add("vortex07-signout-link");
-  authSlot.appendChild(signOutLink);
-}
-
-function findShellNavControl(kind) {
-  const candidates = document.querySelectorAll(
-    "#Container .Navigation a, #Container .Navigation button, #Authentication a, #Authentication button",
-  );
-
-  for (const el of candidates) {
-    const text = safeLower(el.textContent);
-    if (
-      kind === "profile" &&
-      (el.dataset.vortex07Nav === "profile" ||
-        text.includes("my vortex") ||
-        text.includes("profile"))
-    ) {
-      return el;
-    }
-    if (kind === "logout" && isSignOutNavItem(el)) return el;
-  }
-
-  return null;
-}
-
-async function fallbackNavigateToProfile() {
-  try {
-    const res = await fetchWithResilience(`${VORTEX_ORIGIN}/me`, {
-      circuit: "playvortex",
-      method: "GET",
-      timeoutMs: API_TIMEOUT_MS,
-      credentials: "include",
-      force: true,
-    });
-    if (!res.ok) return;
-    const data = await res.json();
-    const id = data?.id ?? data?.userId ?? data?.user?.id;
-    if (id) window.location.assign(`/users/${id}/profile`);
-  } catch (err) {
-    logError("Profile navigation fallback failed", err);
-  }
-}
-
-function wireNavControlForward(shellEl, nativeEl, fallback) {
-  if (!shellEl) return;
-
-  const nativeKey =
-    nativeEl?.id ||
-    nativeEl?.getAttribute?.("href") ||
-    safeLower(nativeEl?.textContent);
-
-  if (shellEl.dataset.vortex07NavForward === nativeKey && nativeKey) return;
-  if (shellEl.dataset.vortex07NavForward === "fallback" && !nativeEl) return;
-
-  shellEl.dataset.vortex07NavForward = nativeKey || "fallback";
-
-  shellEl.addEventListener(
-    "click",
-    (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-
-      if (nativeEl) {
-        nativeEl.click();
-        return;
-      }
-
-      if (typeof fallback === "function") fallback();
-    },
-    true,
-  );
-}
-
-function wireShellNavControls(nativeNavActions) {
-  if (!nativeNavActions || !document.getElementById("Container")) return;
-
-  const nativeProfile = nativeNavActions.querySelector("#my-profile-btn");
-  const nativeLogout = nativeNavActions.querySelector("#logout-btn");
-
-  const shellProfile = findShellNavControl("profile");
-  const shellLogout =
-    document.querySelector("#Authentication .vortex07-signout-link") ||
-    findShellNavControl("logout");
-
-  if (shellProfile) {
-    shellProfile.dataset.vortex07Nav = "profile";
-    if (safeLower(shellProfile.textContent) !== "my vortex") {
-      shellProfile.textContent = "My Vortex";
-    }
-  }
-
-  wireNavControlForward(shellProfile, nativeProfile, fallbackNavigateToProfile);
-  wireNavControlForward(shellLogout, nativeLogout);
-}
-
-function rebuildNavigation(navActions) {
-  const { navItems, signOutLink } = splitNavActions(navActions);
-
-  navItems.forEach((link) => {
-    if (link.tagName === "A" || link.tagName === "BUTTON") {
-      link.className = "MenuItem vortex07-nav-tab";
-    }
-  });
-
-  navActions.textContent = "";
-  navActions.classList.add("vortex07-nav-actions");
-  navActions.classList.remove("vortex07-nav-split");
-
-  navItems.forEach((link) => navActions.appendChild(link));
-  injectVortex07ExtensionNavs(navActions);
-  return signOutLink;
-}
-
-function injectVortex07ExtensionNavs(navActions) {
-  injectVortex07ForumNav(navActions);
-  injectVortex07SettingsNav(navActions);
-}
-
-function injectVortex07ForumNav(navActions) {
-  if (!navActions) return;
-
-  const existing = navActions.querySelector('[data-vortex07-nav="community-forum"]');
-  const showForum = currentSettings.enabled && currentSettings.showForum;
-
-  if (!showForum) {
-    existing?.remove();
-    if (window.location.hash === VORTEX07_FORUM_HASH) {
-      history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}${window.location.search}`,
-      );
-      hideVortex07ForumPage();
-    }
-    return;
-  }
-
-  if (existing) {
-    existing.textContent = "Forum";
-    existing.title = "Forum";
-    return;
-  }
-
-  const link = document.createElement("a");
-  link.href = `/home${VORTEX07_FORUM_HASH}`;
-  link.className = "MenuItem vortex07-nav-tab vortex07-forum-tab";
-  link.dataset.vortex07Nav = "community-forum";
-  link.textContent = "Forum";
-  link.title = "Forum";
-
-  link.addEventListener(
-    "click",
-    (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openVortex07ForumPage();
-    },
-    true,
-  );
-
-  const settingsTab = navActions.querySelector(
-    '[data-vortex07-nav="extension-settings"]',
-  );
-  if (settingsTab) navActions.insertBefore(link, settingsTab);
-  else navActions.appendChild(link);
-}
-
-function injectVortex07SettingsNav(navActions) {
-  if (!navActions || navActions.querySelector('[data-vortex07-nav="extension-settings"]')) {
-    return;
-  }
-
-  const link = document.createElement("a");
-  link.href = `/home${VORTEX07_SETTINGS_HASH}`;
-  link.className = "MenuItem vortex07-nav-tab";
-  link.dataset.vortex07Nav = "extension-settings";
-  link.textContent = "Vortex07";
-  link.title = "Vortex07 Settings";
-
-  link.addEventListener(
-    "click",
-    (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openVortex07SettingsPage();
-    },
-    true,
-  );
-
-  navActions.appendChild(link);
-}
-
-function openVortex07SettingsPage() {
-  const base = `${window.location.pathname}${window.location.search}`;
-  if (window.location.hash !== VORTEX07_SETTINGS_HASH) {
-    history.pushState({ vortex07Settings: true }, "", `${base}${VORTEX07_SETTINGS_HASH}`);
-  }
-  showVortex07SettingsPage();
-}
-
-function hideVortex07ExtensionPages(exceptClass = "") {
-  document
-    .querySelectorAll(".vortex07-settings-page, .vortex07-forum-page")
-    .forEach((page) => {
-      if (exceptClass && page.classList.contains(exceptClass)) return;
-      page.hidden = true;
-    });
-
-  document
-    .querySelectorAll("[data-vortex07-hidden-for-extension]")
-    .forEach((el) => {
-      el.hidden = false;
-      delete el.dataset.vortex07HiddenForExtension;
-    });
-}
-
-function hideMainPagesForExtensionPage(activePage) {
-  const body = document.getElementById("Body");
-  if (!body || !activePage) return;
-
-  body
-    .querySelectorAll(":scope > .page, :scope > .catalog-container, :scope > main")
-    .forEach((el) => {
-      if (
-        el === activePage ||
-        el.classList.contains("vortex07-settings-page") ||
-        el.classList.contains("vortex07-forum-page")
-      ) {
-        return;
-      }
-      el.dataset.vortex07HiddenForExtension = "1";
-      el.hidden = true;
-    });
-}
-
-function hideVortex07ForumPage() {
-  const page = document.querySelector(".vortex07-forum-page");
-  if (page) page.hidden = true;
-}
-
-function showVortex07ForumPage() {
-  if (!currentSettings.enabled || !currentSettings.showForum) {
-    hideVortex07ForumPage();
-    return;
-  }
-
-  const body = document.getElementById("Body");
-  if (!body || !globalThis.Vortex07ForumUi) return;
-
-  hideVortex07ExtensionPages("vortex07-forum-page");
-
-  let page = body.querySelector(".vortex07-forum-page");
-  if (!page) {
-    page = document.createElement("div");
-    page.className = "vortex07-forum-page page";
-    body.appendChild(page);
-    Vortex07ForumUi.mountForumPage(page, VORTEX07_VERSION, VORTEX07_FORUM_API);
-  } else if (page.hidden) {
-    Vortex07ForumUi.renderForum(page);
-  }
-
-  hideMainPagesForExtensionPage(page);
-  page.hidden = false;
-  markActiveNavTab();
-}
-
-function openVortex07ForumPage() {
-  if (!currentSettings.enabled || !currentSettings.showForum) return;
-
-  const base = `${window.location.pathname}${window.location.search}`;
-  if (window.location.hash !== VORTEX07_FORUM_HASH) {
-    history.pushState({ vortex07Forum: true }, "", `${base}${VORTEX07_FORUM_HASH}`);
-  }
-  showVortex07ForumPage();
-}
-
-function hideVortex07SettingsPage() {
-  const page = document.querySelector(".vortex07-settings-page");
-  if (page) page.hidden = true;
-}
-
-function showVortex07SettingsPage() {
-  const body = document.getElementById("Body");
-  if (!body || !globalThis.Vortex07SettingsUi) return;
-
-  hideVortex07ExtensionPages("vortex07-settings-page");
-
-  let page = body.querySelector(".vortex07-settings-page");
-  if (!page) {
-    page = document.createElement("div");
-    page.className = "vortex07-settings-page page";
-    body.appendChild(page);
-    Vortex07SettingsUi.mountSettingsPage(page, VORTEX07_VERSION);
-  } else {
-    Vortex07SettingsUi.ensureSettingsPageReady(page, VORTEX07_VERSION);
-  }
-
-  hideMainPagesForExtensionPage(page);
-  page.hidden = false;
-  markActiveNavTab();
-}
-
-function syncVortex07ExtensionVisibility() {
-  const hash = window.location.hash;
-
-  if (hash === VORTEX07_FORUM_HASH) {
-    if (!currentSettings.enabled || !currentSettings.showForum) {
-      hideVortex07ForumPage();
-      return;
-    }
-    showVortex07ForumPage();
-    return;
-  }
-
-  hideVortex07ForumPage();
-
-  if (hash === VORTEX07_SETTINGS_HASH) {
-    showVortex07SettingsPage();
-    return;
-  }
-
-  hideVortex07SettingsPage();
-}
-
-function syncVortex07SettingsVisibility() {
-  syncVortex07ExtensionVisibility();
-}
-
-function startVortex07SettingsRouting() {
-  if (window.__vortex07SettingsRouting) return;
-  window.__vortex07SettingsRouting = true;
-
-  window.addEventListener("hashchange", syncVortex07ExtensionVisibility);
-  window.addEventListener("popstate", syncVortex07ExtensionVisibility);
-
-  document.addEventListener(
-    "click",
-    (event) => {
-      if (
-        event.target.closest(
-          '[data-vortex07-nav="extension-settings"], [data-vortex07-nav="community-forum"]',
-        )
-      ) {
-        return;
-      }
-      if (!event.target.closest("#Container .Navigation a, #Container .Navigation button")) {
-        return;
-      }
-      const hash = window.location.hash;
-      if (
-        hash !== VORTEX07_SETTINGS_HASH &&
-        hash !== VORTEX07_FORUM_HASH
-      ) {
-        return;
-      }
-      history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
-      syncVortex07ExtensionVisibility();
-    },
-    true,
-  );
-}
-
-function softenNavigation(navActions) {
-  navActions.classList.remove("vortex07-nav-actions");
-
-  Array.from(navActions.children).forEach((link, index) => {
-    if (
-      index > 0 &&
-      !link.previousElementSibling?.classList?.contains("Separator")
-    ) {
-      const sep = document.createElement("span");
-      sep.className = "Separator";
-      sep.textContent = " | ";
-      navActions.insertBefore(sep, link);
-    }
-
-    if (link.tagName === "A" || link.tagName === "BUTTON") {
-      link.className = "MenuItem";
-    }
-  });
-
-  injectVortex07ExtensionNavs(navActions);
-}
-
-function isNativeUserLoggedIn() {
-  return Boolean(
-    document.querySelector(
-      ".navbar #logout-btn, .navbar .btn-signout-sm, .navbar-actions .btn-signout-sm",
-    ),
-  );
-}
-
-function getSessionUserFromNav() {
-  const profileBtn = document.querySelector(
-    ".navbar #my-profile-btn, .navbar-actions a[href*='/profile']",
-  );
-  if (!profileBtn && !isNativeUserLoggedIn()) return null;
-
-  const href = profileBtn?.getAttribute("href") || "";
-  const id = extractUserIdFromHref(href);
-  let username = safeString(profileBtn?.textContent).trim();
-
-  if (!username || /^(profile|my vortex)$/i.test(username)) {
-    if (cachedSessionUser?.username && cachedSessionUser.id === id) {
-      username = cachedSessionUser.username;
-    } else if (id !== null) {
-      return {
-        username: null,
-        id,
-        href: href || `/users/${id}/profile`,
-        needsUsername: true,
-      };
-    } else if (isNativeUserLoggedIn()) {
-      return { username: null, id: null, href: "/home", needsUsername: true };
-    } else {
-      return null;
-    }
-  }
-
-  if (!href && id === null) return null;
-
-  return {
-    username,
-    id,
-    href: href || (id !== null ? `/users/${id}/profile` : "/"),
-    needsUsername: false,
-  };
-}
-
-async function fetchSessionUser() {
-  if (cachedSessionUser?.username) return cachedSessionUser;
-
-  const now = Date.now();
-  if (now - lastSessionFetchAt < SESSION_FETCH_MIN_INTERVAL_MS) return null;
-  if (!isSessionApiAvailable()) return null;
-  if (sessionUserFetchInFlight) return sessionUserFetchInFlight;
-
-  lastSessionFetchAt = now;
-  sessionUserFetchInFlight = (async () => {
-    try {
-      const res = await fetchWithResilience(`${VORTEX_ORIGIN}/me`, {
-        circuit: "playvortex",
-        method: "GET",
-        timeoutMs: API_TIMEOUT_MS,
-        credentials: "include",
-      });
-      if (!res.ok) {
-        if (res.status === 429 || res.status >= 500) markSessionApiFailure(res.status);
-        return null;
-      }
-
-      const data = await res.json();
-      const username =
-        data?.username ?? data?.user?.username ?? data?.name ?? data?.user?.name;
-      const id = data?.id ?? data?.userId ?? data?.user?.id;
-
-      if (!username) return null;
-
-      cachedSessionUser = {
-        username: safeString(username),
-        id: safeNumber(id),
-        href: id !== null ? `/users/${id}/profile` : "/",
-        needsUsername: false,
-      };
-      return cachedSessionUser;
-    } catch {
-      return null;
-    } finally {
-      sessionUserFetchInFlight = null;
-    }
-  })();
-
-  return sessionUserFetchInFlight;
-}
-
-async function refreshShellAuthBanner() {
-  const auth = document.querySelector("#Container #Authentication");
-  if (!auth) return;
-
-  const signOut = auth.querySelector(".vortex07-signout-link");
-  const loggedIn = isNativeUserLoggedIn() || Boolean(signOut);
-
-  let session = getSessionUserFromNav();
-
-  if (session?.needsUsername && !session.username) {
-    const fetched = await fetchSessionUser();
-    if (fetched?.username) {
-      session = { ...fetched, needsUsername: false };
-      cachedSessionUser = session;
-    }
-  }
-
-  if (!session?.username && loggedIn) {
-    const id = session?.id ?? getLoggedInUserIdFromNav();
-    session = {
-      username: id !== null ? `Player ${id}` : "Member",
-      id,
-      href: id !== null ? `/users/${id}/profile` : "/home",
-      needsUsername: Boolean(id !== null),
-    };
-  }
-
-  if (session?.username) cachedSessionUser = session;
-
-  auth.querySelector(".vortex07-auth-guest")?.remove();
-
-  if (!loggedIn && !session?.username) {
-    if (!auth.querySelector(".vortex07-auth-guest")) {
-      const guest = document.createElement("span");
-      guest.className = "vortex07-auth-guest";
-      guest.innerHTML = '<a href="/login">Member Login</a>';
-      auth.insertBefore(guest, signOut || null);
-    }
-    auth.querySelector(".vortex07-auth-user")?.remove();
-    return;
-  }
-
-  let line = auth.querySelector(".vortex07-auth-user");
-  if (!line) {
-    line = document.createElement("span");
-    line.className = "vortex07-auth-user";
-    auth.insertBefore(line, signOut || null);
-  }
-
-  const profileHref = escapeHtml(session?.href || "/home");
-  const name = escapeHtml(session?.username || "Member");
-  line.innerHTML = `Logged in as <a class="vortex07-auth-name" href="${profileHref}"><strong>${name}</strong></a>`;
-
-  const navActions = document.querySelector(
-    "#Container .Navigation .navbar-actions",
-  );
-  injectVortex07ExtensionNavs(navActions);
-}
-
-function markActiveNavTab() {
-  const path = window.location.pathname;
-  const onSettingsPage = window.location.hash === VORTEX07_SETTINGS_HASH;
-  const onForumPage = window.location.hash === VORTEX07_FORUM_HASH;
-  const links = document.querySelectorAll(
-    "#Container .Navigation .MenuItem, #Container .Navigation .vortex07-nav-tab",
-  );
-
-  links.forEach((link) => {
-    if (link.dataset.vortex07Nav === "extension-settings") {
-      link.classList.toggle("vortex07-nav-active", onSettingsPage);
-      return;
-    }
-
-    if (link.dataset.vortex07Nav === "community-forum") {
-      link.classList.toggle("vortex07-nav-active", onForumPage);
-      return;
-    }
-
-    const href = safeString(link.getAttribute("href"));
-    let active = false;
-
-    if (onSettingsPage || onForumPage) {
-      active = false;
-    } else if (href && href !== "/" && path.startsWith(href.replace(/#.*$/, ""))) {
-      active = true;
-    } else if (href === "/" && path === "/") {
-      active = true;
-    } else if (path.startsWith("/catalog") && href.includes("/catalog")) {
-      active = true;
-    } else if (path.includes("/profile") && href.includes("/profile")) {
-      active = true;
-    } else if (path.startsWith("/download") && href.includes("/download")) {
-      active = true;
-    } else if (path.startsWith("/settings") && href.includes("/settings")) {
-      active = true;
-    } else if (
-      (path === "/home" || path === "/") &&
-      (href === "/home" || href.startsWith("/home"))
-    ) {
-      active = true;
-    }
-
-    link.classList.toggle("vortex07-nav-active", active);
-  });
-}
-
-function createHeader() {
-  const headerEl = document.createElement("div");
-  headerEl.id = "Header";
-
-  const banner = document.createElement("div");
-  banner.id = "Banner";
-
-  const options = document.createElement("div");
-  options.id = "Options";
-
-  const auth = document.createElement("div");
-  auth.id = "Authentication";
-
-  const guest = document.createElement("span");
-  guest.className = "vortex07-auth-guest";
-  guest.innerHTML = '<a href="/login">Member Login</a>';
-
-  auth.appendChild(guest);
-  options.appendChild(auth);
-
-  const logoSlot = document.createElement("div");
-  logoSlot.id = "Logo";
-
-  const alertsSlot = document.createElement("div");
-  alertsSlot.id = "Alerts";
-
-  banner.appendChild(options);
-  banner.appendChild(logoSlot);
-  banner.appendChild(alertsSlot);
-
-  const navigationSlot = document.createElement("div");
-  navigationSlot.className = "Navigation";
-
-  headerEl.appendChild(banner);
-  headerEl.appendChild(navigationSlot);
-
-  return { headerEl, logoSlot, alertsSlot, navigationSlot, authSlot: auth };
-}
-
-function appendNavItem(parent, link) {
-  if (parent.children.length > 0) {
-    const sep = document.createElement("span");
-    sep.className = "Separator";
-    sep.textContent = " | ";
-    parent.appendChild(sep);
-  }
-  parent.appendChild(link);
-}
-
-function createClassicFooter() {
-  const footerDiv = document.createElement("div");
-  footerDiv.id = "Footer";
-
-  const hr = document.createElement("hr");
-  const legal = document.createElement("p");
-  legal.className = "Legalese";
-
-  appendText(
-    legal,
-    'Vortex, "Online Building Toy", characters, logos, names, and all related indicia are trademarks of ',
-  );
-  appendFooterLink(legal, "Vortex Corporation", "javascript:void(0);");
-  appendText(legal, ", ©2007. Patents pending.");
-  legal.appendChild(document.createElement("br"));
-  appendText(legal, "Enhanced by Vortex07 — ");
-  appendFooterLink(legal, "V07 Settings", `${VORTEX_ORIGIN}/home${VORTEX07_SETTINGS_HASH}`);
-  appendText(legal, ".");
-  legal.appendChild(document.createElement("br"));
-
-  appendText(
-    legal,
-    "Vortex Corp. is not affliated with Lego, MegaBloks, Bionicle, Pokemon, Nintendo, Lincoln Logs, Yu Gi Oh, K'nex, Tinkertoys, Erector Set, or the Pirates of the Caribbean. ARrrr!",
-  );
-  legal.appendChild(document.createElement("br"));
-
-  appendText(legal, "Use of this site signifies your acceptance of the ");
-  appendFooterLink(legal, "Terms and Conditions", "/terms");
-  appendText(legal, ".");
-  legal.appendChild(document.createElement("br"));
-
-  appendFooterLink(legal, "Official Wiki", PLAYVORTEX_WIKI_URL, true);
-  appendText(legal, " | ");
-  appendFooterLink(legal, "Privacy Policy", "/privacy");
-  appendText(legal, " | ");
-  appendFooterLink(legal, "Contact Us", "javascript:void(0);");
-  appendText(legal, " | ");
-  appendFooterLink(legal, "About Us", "javascript:void(0);");
-  appendText(legal, " | ");
-  appendFooterLink(legal, "Jobs", "javascript:void(0);");
-
-  footerDiv.appendChild(hr);
-  footerDiv.appendChild(legal);
-  return footerDiv;
-}
-
-function appendText(parent, text) {
-  parent.appendChild(document.createTextNode(text));
-}
-
-function appendFooterLink(parent, text, href, external = false) {
-  const link = document.createElement("a");
-  link.textContent = text;
-  link.href = href;
-  if (external) {
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-  }
-  parent.appendChild(link);
-}
-
-function updateFooterState() {
-  const footerDiv = document.getElementById("Footer");
-  const container = document.getElementById("Container");
-
-  if (!currentSettings.classicFooter && footerDiv) footerDiv.remove();
-  else if (currentSettings.classicFooter && !footerDiv && container)
-    container.appendChild(createClassicFooter());
-}
-
-function isProfileSocialButton(btn) {
-  return Boolean(
-    btn?.closest(
-      ".profile-actions, .profile-buttons, .profile-header-actions, [class*='profile-actions'], [class*='profile-buttons']",
-    ),
-  );
-}
-
-function enhanceAuthPageChrome() {
-  if (!currentSettings.enabled) return;
-
-  cleanupLegacyAuthPageDom();
-  syncNativeSiteStylesheets(true);
-  document.body?.classList.toggle(
-    "vortex07-auth-page",
-    isAuthPage() || Boolean(document.querySelector("body > .wrap .logo-img")),
-  );
-
-  document.querySelectorAll(".btn-discord").forEach((el) => {
-    el.classList.add("vortex07-discord-btn");
-    if (currentSettings.retroButtons) el.classList.add("rbx-2007-btn");
-  });
-
-  document.querySelectorAll(".wrap .btn, .wrap .btn-signout, .wrap .btn-soon").forEach((el) => {
-    if (currentSettings.retroButtons) el.classList.add("rbx-2007-btn");
-  });
-}
-
-function cleanupLegacyAuthPageDom() {
-  document.getElementById("vortex07-auth-host")?.remove();
-  document.querySelectorAll("[data-vortex07-auth-hidden]").forEach((el) => {
-    el.removeAttribute("hidden");
-    el.removeAttribute("aria-hidden");
-    el.removeAttribute("data-vortex07-auth-hidden");
-  });
-  if (typeof ensureNativeAuthStylesheet === "function") ensureNativeAuthStylesheet();
-}
-
-function updateRetroButtonState() {
-  document
-    .querySelectorAll(".rbx-2007-btn")
-    .forEach((btn) => btn.classList.remove("rbx-2007-btn"));
-
-  if (!currentSettings.enabled || !currentSettings.retroButtons) return;
-
-  document
-    .querySelectorAll(
-      "#Container .btn-primary, #Container .btn-secondary, #Container .btn-play, #Container .Button, #Container .btn, #Container button, #Alerts button, .vortex07-search-host button, .vortex07-rep-thumb-btn, .vortex07-game-vote-btn, .btn-discord, .wrap .btn, .wrap .btn-signout",
-    )
-    .forEach((btn) => {
-      if (isProfileSocialButton(btn)) return;
-      btn.classList.add("rbx-2007-btn");
-    });
-}
-
-function bootstrapFeaturesWithoutShell() {
-  revealBody();
-  lastLayoutEnhanceAt = 0;
-  ensureSearchFallbackSlot();
-  ensureSearchSystem();
-  ensureVertexWallet();
-  updateRetroButtonState();
-  startProfileBadgeObserver();
-  runThrottledLayoutEnhancements();
-  if (!layoutGuardStarted) startLayoutGuard();
-}
-
-function scheduleLayoutEnhancements() {
-  scheduleProfileBadgeEnhanceFast();
-
-  clearTimeout(layoutEnhanceDebounceTimer);
-  layoutEnhanceDebounceTimer = setTimeout(() => {
-    layoutEnhanceDebounceTimer = null;
-    runThrottledLayoutEnhancements();
-  }, LAYOUT_OBSERVER_DEBOUNCE_MS);
-}
-
-function runThrottledLayoutEnhancements() {
-  if (isRunningLayoutEnhancements || areObserverMutationsPaused()) return;
-
-  const now = Date.now();
-  if (now - lastObserverEnhanceAt < 500) return;
-  lastObserverEnhanceAt = now;
-
-  isRunningLayoutEnhancements = true;
-  try {
-    withDomEnhancementPaused(() => {
-      notePathnameChange();
-      syncPageRouteClasses();
-      enhanceSurfaceChrome();
-
-      const runHeavy = now - lastLayoutEnhanceAt >= LAYOUT_ENHANCE_INTERVAL_MS;
-
-      if (runHeavy) lastLayoutEnhanceAt = now;
-
-      updateFooterState();
-      updateRetroButtonState();
-      enhanceAuthPageChrome();
-      wireShellNavControls(document.querySelector(".navbar .navbar-actions"));
-      ensureShellLogo();
-      markActiveNavTab();
-
-      if (runHeavy) {
-        refreshShellAuthBanner();
-        injectReputationWidget();
-        injectGameRatingWidget();
-        syncVortex07SettingsVisibility();
-      }
-
-      if (currentSettings.userSearch) {
-        ensureSearchSystem();
-        updateResultsBoxPosition();
-      }
-
-      ensureVertexWallet();
-      enhanceRetroBadges();
-
-      if (!runHeavy) {
-        enhanceFriendsCarousels();
-        return;
-      }
-
-      enhanceLegacyStatusLabels();
-      flattenCarousels();
-      normalizeFriendTiles();
-      enhanceFriendsCarousels();
-      compressHeroSections();
-      normalizeProfileLayout();
-      normalizeAvatarImages();
-      normalizeOnlineIndicators();
-      applyAvatarFramesToPage();
-      scheduleGlobalRepBadges();
-      void injectHomeActivityTicker();
-      void injectHomeLeaderboardStrip();
-      scheduleExtensionMetaDecorations();
-
-      if (getProfileUserIdFromPage() !== null) {
-        void recordProfilePageVisit();
-        injectProfileTierFeatures();
-      }
-
-      if (resolvePageRouteKey() === "game") {
-        injectGameRatingWidget();
-      }
-
-      if (currentSettings.userSearch) updateResultsBoxPosition();
-    });
-  } finally {
-    isRunningLayoutEnhancements = false;
-  }
-}
-
-function scheduleInitialLayoutBuild() {
-  if (is2007Applied || !currentSettings.enabled || areObserverMutationsPaused()) return;
-
-  clearTimeout(initialLayoutBuildTimer);
-  initialLayoutBuildTimer = setTimeout(() => {
-    initialLayoutBuildTimer = null;
-    if (!is2007Applied && !areObserverMutationsPaused()) build2007Layout();
-  }, 300);
-}
-
-function startLayoutGuard() {
-  if (layoutGuardStarted) return;
-  layoutGuardStarted = true;
-  let scheduled = false;
-
-  layoutGuardObserver = new MutationObserver(() => {
-    if (areObserverMutationsPaused()) return;
-
-    if (!isExtensionContextAlive()) {
-      if (is2007Applied) scheduleLayoutEnhancements();
-      return;
-    }
-
-    if (scheduled) return;
-    scheduled = true;
-
-    requestAnimationFrame(() => {
-      scheduled = false;
-
-      if (!isExtensionContextAlive() || areObserverMutationsPaused()) return;
-
-      const mainContent =
-        document.querySelector(".page") ||
-        document.querySelector(".catalog-container") ||
-        document.querySelector("main.home") ||
-        document.querySelector("main");
-
-      if (
-        mainContent &&
-        bodyContainer &&
-        isElementInDocument(bodyContainer) &&
-        !bodyContainer.contains(mainContent) &&
-        !isInsideVortexShell(mainContent) &&
-        mainContent.parentElement === document.body
-      ) {
-        withDomEnhancementPaused(() => {
-          bodyContainer.appendChild(mainContent);
-        });
-      }
-
-      const navbar = document.querySelector(".navbar");
-      if (navbar && !navbar.classList.contains("vortex07-native-navbar-hidden"))
-        hideNativeChrome(navbar, null);
-
-      const footer = document.querySelector(".site-footer");
-      if (footer && footer.style.display !== "none") footer.style.display = "none";
-
-      scheduleLayoutEnhancements();
-    });
-  });
-
-  layoutGuardObserver.observe(document.body || document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
-}
-
-function startObserver() {
-  if (pageObserverStarted) return;
-  pageObserverStarted = true;
-
-  pageLayoutObserver = new MutationObserver(() => {
-    if (areObserverMutationsPaused()) return;
-
-    if (!isExtensionContextAlive()) {
-      if (is2007Applied) scheduleLayoutEnhancements();
-      return;
-    }
-
-    if (!is2007Applied) scheduleInitialLayoutBuild();
-    else scheduleLayoutEnhancements();
-  });
-
-  pageLayoutObserver.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-  });
-
-  build2007Layout();
-  logDebug("Page observer started");
-}
-
-(async () => {
-  installPlayvortexFetchInterceptor();
-  try {
-    await initVortex07();
-  } catch (err) {
-    logError("Init failed:", err);
-  } finally {
-    revealBody();
-  }
-})();
+})(typeof globalThis !== "undefined" ? globalThis : window);

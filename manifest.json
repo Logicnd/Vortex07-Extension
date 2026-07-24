@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Vortex07",
-  "version": "2.6.0",
-  "description": "Restyles playvortex.io with 2006–2007 Roblox / Windows XP chrome — player search, global rep, guestbook, badges, forum, and dark mode.",
+  "version": "2.4.6",
+  "description": "Clean 2006–2007 Roblox / XP restyle for playvortex.io — centered shell, period chrome.",
   "icons": {
     "16": "assets/icons/icon16.png",
     "48": "assets/icons/icon48.png",
@@ -21,6 +21,7 @@
     {
       "matches": [
         "*://*.playvortex.io/*",
+        "*://connect98.serv00.net/*",
         "http://127.0.0.1:5173/*",
         "http://localhost:5173/*"
       ],
@@ -28,43 +29,27 @@
         "src/boot.js",
         "src/browser.js",
         "src/settings.js",
-        "src/catalog.js",
-        "src/dom.js",
-        "src/format.js",
-        "src/avatar.js",
-        "src/panel.js",
         "src/theme.js",
-        "src/hover.js",
-        "src/reputation.js",
-        "src/rating.js",
-        "src/social.js",
-        "src/guestbook.js",
-        "src/economy.js",
-        "src/forum.js",
-        "src/queue.js",
-        "src/layout.js",
-        "src/search.js",
+        "src/down.js",
         "src/carousel.js",
-        "src/presence.js"
+        "src/catalog.js",
+        "src/badges.js",
+        "src/bio.js",
+        "src/reputation.js",
+        "src/page-settings.js",
+        "src/legal.js",
+        "src/layout.js"
       ],
       "run_at": "document_start"
     }
   ],
-  "permissions": ["storage", "tabs", "cookies", "alarms"],
+  "permissions": ["storage", "tabs"],
   "minimum_chrome_version": "88",
-  "background": {
-    "service_worker": "background/service-worker.js"
-  },
   "host_permissions": [
     "*://*.playvortex.io/*",
+    "*://connect98.serv00.net/*",
     "http://127.0.0.1:5173/*",
-    "http://localhost:5173/*",
-    "https://vortex07.vercel.app/*",
-    "https://vortex07-extension.vercel.app/*",
-    "http://127.0.0.1:3000/*",
-    "http://localhost:3000/*",
-    "http://127.0.0.1:3210/*",
-    "http://localhost:3210/*"
+    "http://localhost:5173/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
@@ -82,16 +67,22 @@
     {
       "matches": [
         "*://*.playvortex.io/*",
+        "*://connect98.serv00.net/*",
         "http://127.0.0.1:5173/*",
         "http://localhost:5173/*"
       ],
       "resources": [
-        "assets/icon/*",
-        "assets/badge/*",
+        "assets/icons/*",
+        "assets/badges/*",
+        "assets/placeholders/*",
+        "assets/download/*",
+        "assets/ui/*",
+        "assets/catalog/*",
         "assets/logo.png",
-        "assets/coin.png",
         "assets/topbar.jpg",
-        "skin.css"
+        "assets/playbutton.png",
+        "skin.css",
+        "down/down.css"
       ]
     }
   ]

@@ -76,88 +76,95 @@
     return runStorageMethod("set", area, items);
   }
 
-  function storageRemove(area, keys) {
-    return runStorageMethod("remove", area, keys);
+  function getManifest() {
+    try {
+      return ext.runtime?.getManifest?.() || null;
+    } catch (_err) {
+      return null;
+    }
   }
 
-  function isContextAlive() {
+  function getURL(path) {
     try {
-      if (ext.runtime?.id) return true;
-      if (typeof ext.runtime?.getURL === "function") {
-        ext.runtime.getURL("");
-        return true;
+      // Prefer chrome.runtime when id is present — avoids chrome-extension://invalid
+      if (typeof chrome !== "undefined" && chrome.runtime?.id && chrome.runtime.getURL) {
+        const url = chrome.runtime.getURL(path);
+        if (url && !/\/\/invalid\b/i.test(url)) return url;
+      }
+      if (ext?.runtime?.id && typeof ext.runtime.getURL === "function") {
+        const url = ext.runtime.getURL(path);
+        if (url && !/\/\/invalid\b/i.test(url)) return url;
       }
     } catch (_err) {
-      return false;
+      /* ignore */
     }
-    return false;
+    return "";
   }
 
   function onStorageChanged(listener) {
-    ext.storage?.onChanged?.addListener(listener);
+    try {
+      ext.storage?.onChanged?.addListener?.(listener);
+    } catch (_err) {
+      /* ignore */
+    }
   }
 
-  function sendRuntimeMessage(message) {
-    return new Promise((resolve, reject) => {
+  function queryTabs(queryInfo) {
+    return new Promise((resolve) => {
       try {
-        const pending = ext.runtime.sendMessage(message);
-        if (pending && typeof pending.then === "function") {
-          pending.then(resolve).catch(reject);
+        const fn = ext.tabs?.query;
+        if (typeof fn !== "function") {
+          resolve([]);
           return;
         }
+        const pending = fn.call(ext.tabs, queryInfo);
+        if (pending && typeof pending.then === "function") {
+          pending.then(resolve).catch(() => resolve([]));
+          return;
+        }
+        fn.call(ext.tabs, queryInfo, (tabs) => resolve(tabs || []));
       } catch (_err) {
-        /* fall through to callback API */
-      }
-
-      try {
-        ext.runtime.sendMessage(message, (response) => {
-          const err = ext.runtime?.lastError;
-          if (err) {
-            reject(new Error(err.message || String(err)));
-            return;
-          }
-          resolve(response);
-        });
-      } catch (err) {
-        reject(err);
+        resolve([]);
       }
     });
   }
 
-  function runTabsMethod(method, ...args) {
+  function createTab(createProperties) {
     return new Promise((resolve) => {
       try {
-        const fn = ext.tabs?.[method];
+        const fn = ext.tabs?.create;
         if (typeof fn !== "function") {
-          resolve(method === "query" ? [] : null);
+          resolve(null);
           return;
         }
-
-        const bound = fn.bind(ext.tabs);
-        let pending;
-
-        try {
-          pending = bound(...args);
-        } catch (_err) {
-          pending = null;
-        }
-
+        const pending = fn.call(ext.tabs, createProperties);
         if (pending && typeof pending.then === "function") {
-          pending
-            .then((value) => resolve(value))
-            .catch(() => resolve(method === "query" ? [] : null));
+          pending.then(resolve).catch(() => resolve(null));
           return;
         }
-
-        bound(...args, (value) => {
-          if (ext.runtime?.lastError) {
-            resolve(method === "query" ? [] : null);
-            return;
-          }
-          resolve(value ?? (method === "query" ? [] : null));
-        });
+        fn.call(ext.tabs, createProperties, (tab) => resolve(tab || null));
       } catch (_err) {
-        resolve(method === "query" ? [] : null);
+        resolve(null);
+      }
+    });
+  }
+
+  function reloadTab(tabId) {
+    return new Promise((resolve) => {
+      try {
+        const fn = ext.tabs?.reload;
+        if (typeof fn !== "function") {
+          resolve();
+          return;
+        }
+        const pending = fn.call(ext.tabs, tabId);
+        if (pending && typeof pending.then === "function") {
+          pending.then(resolve).catch(() => resolve());
+          return;
+        }
+        fn.call(ext.tabs, tabId, () => resolve());
+      } catch (_err) {
+        resolve();
       }
     });
   }
@@ -166,14 +173,11 @@
     api: ext,
     storageGet,
     storageSet,
-    storageRemove,
-    isContextAlive,
+    getManifest,
+    getURL,
     onStorageChanged,
-    sendRuntimeMessage,
-    getURL: (path) => ext.runtime.getURL(path),
-    getManifest: () => ext.runtime.getManifest(),
-    queryTabs: (queryInfo) => runTabsMethod("query", queryInfo),
-    updateTab: (tabId, props) => runTabsMethod("update", tabId, props),
-    createTab: (props) => runTabsMethod("create", props),
+    queryTabs,
+    createTab,
+    reloadTab,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

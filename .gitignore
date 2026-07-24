@@ -4,23 +4,14 @@
 !package.json
 !popup/
 !popup/**
-!content/
-!content/**
 !src/
 !src/**
+!down/
+!down/**
+!down/down.css
 !skin.css
 !assets/
 !assets/**
-!scripts/
-!scripts/**
-!server/
-!server/**
-!background/
-!background/**
-!pages/
-!pages/**
-server/node_modules/
-server/.env
 
 .vercel
 .env*
