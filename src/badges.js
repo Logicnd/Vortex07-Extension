@@ -27,6 +27,11 @@
   const BOOST_SEL =
     "svg.boost-badge-icon, .boost-badge-icon:not(.vortex07-retro-badge-wrap), svg.profile-badge-icon[title='Server Booster']";
 
+  const BADGE_TARGET_SEL =
+    ".profile-badges, .profile-username, .profile-header, .boost-badge-icon, .staff-badge-icon";
+  const BADGE_NODE_SEL =
+    ".boost-badge-icon, .staff-badge-icon, .moderator-badge-icon, .profile-badges, .profile-username";
+
   let enhanceTimer = null;
   let observer = null;
   let lastHydratedUserId = null;
@@ -347,34 +352,16 @@
   function ensureObserver() {
     if (observer || !document.body) return;
 
+    // Only added nodes are inspected: subtree scans of every mutation target made
+    // chatty pages (DMs) crawl, and badges can only appear via an added node.
     observer = new MutationObserver((mutations) => {
       const relevant = mutations.some((m) => {
         const t = m.target;
         if (!t || t.nodeType !== 1) return false;
-        if (
-          t.matches?.(
-            ".profile-badges, .profile-username, .profile-header, .boost-badge-icon, .staff-badge-icon",
-          )
-        ) {
-          return true;
-        }
-        if (
-          t.querySelector?.(
-            ".profile-badges, .boost-badge-icon, .staff-badge-icon, svg.boost-badge-icon",
-          )
-        ) {
-          return true;
-        }
+        if (t.matches?.(BADGE_TARGET_SEL)) return true;
         for (const node of m.addedNodes) {
           if (node.nodeType !== 1) continue;
-          if (
-            node.matches?.(
-              ".boost-badge-icon, .staff-badge-icon, .moderator-badge-icon, .profile-badges, svg.boost-badge-icon",
-            ) ||
-            node.querySelector?.(
-              ".boost-badge-icon, .staff-badge-icon, .moderator-badge-icon, svg.boost-badge-icon",
-            )
-          ) {
+          if (node.matches?.(BADGE_NODE_SEL) || node.querySelector?.(BADGE_NODE_SEL)) {
             return true;
           }
         }
