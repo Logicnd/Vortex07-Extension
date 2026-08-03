@@ -12,8 +12,6 @@
 !skin.css
 !assets/
 !assets/**
-!staff/
-!staff/**
 
 .vercel
 .env*
