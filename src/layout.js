@@ -9,6 +9,16 @@
   let lastKnownPathname = "";
   let layoutGuardStarted = false;
 
+  /** Page roots the site drops straight under <body> during SPA navigation. */
+  const ORPHAN_PAGE_SEL =
+    "body > .page, body > .catalog-container, body > main, body > .load-notice, body > .dl-hero";
+
+  const GUARD_DEBOUNCE_MS = 50;
+  const GUARD_MIN_GAP_MS = 250;
+  const SWEEP_MIN_GAP_MS = 500;
+  let lastEnhanceSweepAt = 0;
+  let trailingSweepTimer = null;
+
   function safeString(value) {
     return String(value ?? "");
   }
@@ -860,7 +870,7 @@
     if (container) {
       const hadOrphan = Boolean(
         document.querySelector(
-          "body > .page, body > .catalog-container, body > main, body > .vortex07-page-shell, body > .load-notice, body > .dl-hero",
+          ORPHAN_PAGE_SEL + ", body > .vortex07-page-shell",
         ),
       );
       if (hadOrphan || pathChanged) {
@@ -880,8 +890,17 @@
         Theme.ensureShellLogo();
         markActiveNavTab();
         global.Vortex07Carousel?.enhanceFriendsCarousels?.();
-        global.Vortex07Badges?.enhance?.();
       }
+
+      // Chatty pages (DMs) mutate constantly; a full re-scan per batch stalls typing.
+      const now = Date.now();
+      const sinceSweep = now - lastEnhanceSweepAt;
+      if (!pathChanged && !hadOrphan && sinceSweep < SWEEP_MIN_GAP_MS) {
+        scheduleTrailingSweep(SWEEP_MIN_GAP_MS - sinceSweep);
+        return;
+      }
+      lastEnhanceSweepAt = now;
+
       enhanceGameDetailPage();
       global.Vortex07Catalog?.enhanceCatalogPage?.();
       global.Vortex07Badges?.enhance?.();
@@ -896,28 +915,68 @@
     build2007Layout();
   }
 
+  /** Make sure a throttled sweep still lands once the page goes quiet. */
+  function scheduleTrailingSweep(delay) {
+    if (trailingSweepTimer) return;
+    trailingSweepTimer = setTimeout(
+      () => {
+        trailingSweepTimer = null;
+        onSpaNavigation();
+      },
+      Math.max(0, delay),
+    );
+  }
+
   function startLayoutGuard() {
     if (layoutGuardStarted) return;
     layoutGuardStarted = true;
 
-    let scheduled = false;
     let debounceTimer = null;
-    const schedule = () => {
-      if (scheduled) return;
-      scheduled = true;
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => {
-        scheduled = false;
-        if (!currentSettings.enabled) return;
-        onSpaNavigation();
-        if (!document.getElementById("Container") && !isAuthPage()) {
-          is2007Applied = false;
-          build2007Layout();
-        }
-      }, 50);
+    let pendingWhileHidden = false;
+    let lastRunAt = 0;
+
+    const run = () => {
+      debounceTimer = null;
+      lastRunAt = Date.now();
+      if (!currentSettings.enabled) return;
+      if (document.hidden) {
+        pendingWhileHidden = true;
+        return;
+      }
+      onSpaNavigation();
+      if (!document.getElementById("Container") && !isAuthPage()) {
+        is2007Applied = false;
+        build2007Layout();
+      }
     };
 
+    const schedule = (urgent) => {
+      if (debounceTimer) {
+        if (!urgent) return;
+        clearTimeout(debounceTimer);
+      }
+      const wait = urgent
+        ? 0
+        : Math.max(GUARD_DEBOUNCE_MS, GUARD_MIN_GAP_MS - (Date.now() - lastRunAt));
+      debounceTimer = setTimeout(run, wait);
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !pendingWhileHidden) return;
+      pendingWhileHidden = false;
+      schedule(true);
+    });
+
     const observer = new MutationObserver((mutations) => {
+      // One orphan lookup per batch — this used to run per mutation record.
+      let orphanState = null;
+      const hasOrphanPage = () => {
+        if (orphanState === null) {
+          orphanState = Boolean(document.querySelector(ORPHAN_PAGE_SEL));
+        }
+        return orphanState;
+      };
+
       // Ignore churn inside the shell body (avatars, carousel, site JS)
       const relevant = mutations.some((m) => {
         const t = m.target;
@@ -925,26 +984,18 @@
           // childList on text nodes — check parent
           const p = t?.parentElement;
           if (p?.closest?.("#Body, .vortex07-nav-tabs, .vortex07-footer")) return false;
-          return Boolean(
-            document.querySelector(
-              "body > .page, body > .catalog-container, body > main, body > .load-notice, body > .dl-hero",
-            ),
-          );
+          return hasOrphanPage();
         }
         if (t.closest?.("#Body, .vortex07-nav-tabs, #Footer, .vortex07-footer, #Banner")) {
           return false;
         }
         if (t.id === "Container" || t.closest?.("#Container")) {
           // Only care if a page root appeared under body, not shell-internal moves
-          return Boolean(
-            document.querySelector(
-              "body > .page, body > .catalog-container, body > main, body > .load-notice, body > .dl-hero",
-            ),
-          );
+          return hasOrphanPage();
         }
         return true;
       });
-      if (relevant) schedule();
+      if (relevant) schedule(false);
     });
     observer.observe(document.documentElement, {
       childList: true,
@@ -956,13 +1007,13 @@
       if (typeof original !== "function") return;
       history[method] = function (...args) {
         const result = original.apply(this, args);
-        queueMicrotask(schedule);
+        queueMicrotask(() => schedule(true));
         return result;
       };
     };
     wrapHistory("pushState");
     wrapHistory("replaceState");
-    window.addEventListener("popstate", schedule);
+    window.addEventListener("popstate", () => schedule(true));
   }
 
   async function initVortex07() {

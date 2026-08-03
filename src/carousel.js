@@ -7,6 +7,7 @@
  */
 (function initVortex07Carousel(global) {
   const PAGE_SIZE = 9;
+  const FRIENDS_ROW_SEL = ".friends-row, .friends-grid, #friends-row";
   const AVATAR_CACHE_KEY = "vrtx_avatar_cache";
   const AVATAR_CACHE_MAX = 400;
   const boundRows = new WeakSet();
@@ -376,7 +377,7 @@
 
   function enhanceFriendsCarousels() {
     if (!document.documentElement.classList.contains("vortex07-active")) return;
-    document.querySelectorAll(".friends-row, .friends-grid, #friends-row").forEach((row) => {
+    document.querySelectorAll(FRIENDS_ROW_SEL).forEach((row) => {
       if (!isHomeFriendsRow(row)) return;
       bindFriendsRow(row);
       paginateFriendsRow(row);
@@ -391,10 +392,27 @@
     }, 60);
   }
 
+  /** Chatty pages (DMs) fire constant mutations — only rescan on friends-row churn. */
+  function touchesFriendsRow(mutations) {
+    return mutations.some((m) => {
+      const target = m.target;
+      if (target?.nodeType === 1 && target.closest?.(FRIENDS_ROW_SEL)) return true;
+      for (const node of m.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches?.(FRIENDS_ROW_SEL) || node.querySelector?.(FRIENDS_ROW_SEL)) {
+          return true;
+        }
+      }
+      return false;
+    });
+  }
+
   function start() {
     scheduleEnhance();
     if (pageObserver) return;
-    pageObserver = new MutationObserver(scheduleEnhance);
+    pageObserver = new MutationObserver((mutations) => {
+      if (touchesFriendsRow(mutations)) scheduleEnhance();
+    });
     pageObserver.observe(document.documentElement, {
       childList: true,
       subtree: true,
