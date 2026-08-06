@@ -1,6 +1,29 @@
 {
   "name": "vortex07",
-  "version": "3.3.5",
+  "version": "2.13.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "cook:badges": "node scripts/cook-badges.mjs",
+    "cook:role-badges": "node scripts/cook-role-badges.mjs",
+    "cook:emoji-pack": "node scripts/cook-emoji-pack.mjs",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Logicnd/Vortex07-Extension.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Logicnd/Vortex07-Extension/issues"
+  },
+  "homepage": "https://github.com/Logicnd/Vortex07-Extension#readme",
+  "devDependencies": {
+    "gifenc": "^1.0.3",
+    "sharp": "^0.35.3"
+  }
 }

@@ -1,4 +1,4 @@
-/* Vortex07 — 2007 Roblox / XP shell (reference the era, don't cosplay a filter) */
+/* Vortex07 - 2007 Roblox / XP shell (reference the era, don't cosplay a filter) */
 
 html.vortex07-active {
   /* Classic Roblox site = Verdana; XP chrome = Tahoma */
@@ -10,27 +10,45 @@ html.vortex07-active {
   --vx-text: #000;
   --vx-link: #0000cc;
   --vx-link-hover: #000080;
-  --vx-page-bg: #e6e6fa;
-  --vx-shell-bg: #ffffff;
+  --vx-page-bg: #e4dff0;
+  --vx-shell-bg: #fdfcf8;
   --vx-panel-bg: #fff;
-  --vx-header-bg: #c0c0d8;
-  --vx-nav-bg: #6e5cb0;
+  --vx-header-bg: #d6d0e8;
+  --vx-nav-bg: #6b58aa;
   --vx-nav-text: #fff;
-  --vx-nav-hover: #7d6bc0;
-  --vx-nav-active: #55448e;
+  --vx-nav-hover: #7b68bb;
+  --vx-nav-active: #4f4080;
   --vx-nav-border: #3a3068;
-  --vx-section-head: #c0c0d8;
+  --vx-section-head: #d6d0e8;
   --vx-border: #999;
   --vx-border-strong: #666;
   --vx-border-inner: #bbb;
   --vx-border-light: #ccc;
-  --vx-tint-lavender: #e8e8f0;
+  --vx-tint-lavender: #ece9f6;
   --vx-btn-face: #ece9d8;
   --vx-btn-highlight: #fff;
   --vx-btn-shadow: #716f64;
+  --vx-control-face: #ece9d8;
+  --vx-control-face-hover: #f8f5ea;
+  --vx-control-shadow: #666;
+  --vx-control-highlight: #fff;
+  --vx-control-ink: #000;
   --vx-cta: #f5cd2f;
   --vx-shell-width: 900px;
   --vx-text-muted: #555;
+  /* Vortex purple Luna chrome (XP structure, brand color) */
+  --vx-luna-border: #3a3068;
+  --vx-luna-hi: #9b88d4;
+  --vx-luna-mid: #6b58aa;
+  --vx-luna-title-a: #9b7fd4;
+  --vx-luna-title-b: #3a2068;
+  --vx-luna-title-c: #6b58aa;
+  --vx-chip-h: 28px;
+  --vx-chip-r: 3px;
+  /* XP notification icons - set via JS at runtime */
+  --v07-xp-info: url("./assets/xp/info.svg");
+  --v07-xp-warning: url("./assets/xp/warning.ico");
+  --v07-xp-error: url("./assets/xp/error.svg");
 }
 
 html.vortex07-active.vortex07-dark {
@@ -38,10 +56,10 @@ html.vortex07-active.vortex07-dark {
   --vx-link: #b8a8f0;
   --vx-link-hover: #ddd4ff;
   --vx-page-bg: #1a1430;
-  --vx-shell-bg: #242038;
+  --vx-shell-bg: #241f3a;
   --vx-panel-bg: #2a2444;
-  --vx-header-bg: #302850;
-  --vx-nav-bg: #453872;
+  --vx-header-bg: #312950;
+  --vx-nav-bg: #463875;
   --vx-nav-hover: #5c4a9e;
   --vx-nav-active: #2f2558;
   --vx-section-head: #342c58;
@@ -53,14 +71,760 @@ html.vortex07-active.vortex07-dark {
   --vx-btn-face: #3a3458;
   --vx-btn-highlight: #4a4068;
   --vx-btn-shadow: #1a1028;
+  --vx-control-face: #3a3458;
+  --vx-control-face-hover: #433c64;
+  --vx-control-shadow: #1a1028;
+  --vx-control-highlight: #5a5080;
+  --vx-control-ink: #ece8f8;
   --vx-cta: #d4b020;
   --vx-ad-solid: #2a2444;
   --vx-text-muted: #a8a0c0;
 }
 
+html.vortex07-active a {
+  color: var(--vx-link) !important;
+}
+
+html.vortex07-active a:visited {
+  color: #551a8b !important;
+}
+
+html.vortex07-active a:hover {
+  color: var(--vx-link-hover) !important;
+}
+
+html.vortex07-active :where(
+    button,
+    input,
+    select,
+    textarea,
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .modal button,
+    .tab-btn,
+    .carousel-arrow,
+    .carousel-prev,
+    .carousel-next,
+    .MenuItem
+  ) {
+  font-family: var(--vx-ui-font) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+html.vortex07-active :where(
+    button,
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .modal button,
+    .tab-btn,
+    .carousel-arrow,
+    .carousel-prev,
+    .carousel-next
+  ) {
+  background: linear-gradient(
+    180deg,
+    var(--vx-control-highlight) 0%,
+    var(--vx-control-highlight) 45%,
+    var(--vx-control-face) 46%,
+    color-mix(in srgb, var(--vx-control-face) 84%, #bcbcbc) 100%
+  ) !important;
+  border: 1px solid !important;
+  border-color: var(--vx-control-highlight) var(--vx-control-shadow) var(--vx-control-shadow)
+    var(--vx-control-highlight) !important;
+  color: var(--vx-control-ink) !important;
+}
+
+html.vortex07-active :where(button, .btn, .btn-primary, .btn-secondary, .modal button):hover:not(:disabled),
+html.vortex07-active :where(.tab-btn, .carousel-arrow, .carousel-prev, .carousel-next):hover:not(:disabled) {
+  background: linear-gradient(
+    180deg,
+    var(--vx-control-face-hover) 0%,
+    var(--vx-control-face-hover) 45%,
+    var(--vx-control-face) 46%,
+    color-mix(in srgb, var(--vx-control-face) 78%, #a8a8a8) 100%
+  ) !important;
+}
+
+html.vortex07-active :where(button, .btn, .btn-primary, .btn-secondary, .modal button):active:not(:disabled),
+html.vortex07-active :where(.tab-btn, .carousel-arrow, .carousel-prev, .carousel-next):active:not(:disabled) {
+  border-top-color: var(--vx-control-shadow) !important;
+  border-left-color: var(--vx-control-shadow) !important;
+  border-bottom-color: var(--vx-control-highlight) !important;
+  border-right-color: var(--vx-control-highlight) !important;
+}
+
+html.vortex07-active :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    select,
+    textarea
+  ) {
+  border: 1px solid var(--vx-border) !important;
+  border-top-color: var(--vx-border-strong) !important;
+  border-left-color: var(--vx-border-strong) !important;
+  background: #fff !important;
+  color: #000 !important;
+  font-family: var(--vx-ui-font) !important;
+  border-radius: 0 !important;
+}
+
+html.vortex07-active :where(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+    select,
+    textarea,
+    button,
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .modal button,
+    .tab-btn
+  ):focus-visible {
+  outline: 1px dotted #0000cc !important;
+  outline-offset: 1px !important;
+}
+
+/* XP-style system messages: warning strips, errors, and status notices. */
+html.vortex07-active :where(
+    #Body > .load-notice,
+    #Body .dl-notice,
+    #Body .error-msg,
+    #Body .vortex07-comments-status:not(:empty),
+    #Body .vortex07-forum-status:not(:empty),
+    #Body .vortex07-inbox-status:not(:empty),
+    #Body .vortex07-settings-status:not(:empty),
+    #Body .vortex07-mutuals-status:not(:empty),
+    #Body .vortex07-forum-mod-status:not(:empty),
+    #Body .vortex07-inbox-mod-status:not(:empty),
+  ) {
+  --v07-xp-msg-icon: var(--v07-xp-info);
+  --v07-xp-msg-border: #7f9db9;
+  --v07-xp-msg-fill-a: #fffef3;
+  --v07-xp-msg-fill-b: #f1f4fb;
+  position: relative !important;
+  display: block !important;
+  min-height: 20px !important;
+  margin: 0 0 8px !important;
+  padding: 5px 8px 5px 30px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--v07-xp-msg-border) !important;
+  border-top-color: color-mix(in srgb, var(--v07-xp-msg-border) 45%, #fff) !important;
+  border-left-color: color-mix(in srgb, var(--v07-xp-msg-border) 45%, #fff) !important;
+  background: linear-gradient(180deg, var(--v07-xp-msg-fill-a), var(--v07-xp-msg-fill-b)) !important;
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  font: 11px/1.35 var(--vx-ui-font) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+
+html.vortex07-active :where(
+    #Body > .load-notice,
+    #Body .dl-notice,
+    #Body .error-msg,
+    #Body .vortex07-comments-status:not(:empty),
+    #Body .vortex07-forum-status:not(:empty),
+    #Body .vortex07-inbox-status:not(:empty),
+    #Body .vortex07-settings-status:not(:empty),
+    #Body .vortex07-mutuals-status:not(:empty),
+    #Body .vortex07-forum-mod-status:not(:empty),
+    #Body .vortex07-inbox-mod-status:not(:empty),
+  )::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 7px !important;
+  top: 50% !important;
+  width: 16px !important;
+  height: 16px !important;
+  transform: translateY(-50%) !important;
+  background-image: var(--v07-xp-msg-icon) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  image-rendering: auto !important;
+}
+
+html.vortex07-active :where(#Body > .load-notice, #Body .vortex07-inbox-chars.is-warn) {
+  --v07-xp-msg-icon: var(--v07-xp-warning) !important;
+  --v07-xp-msg-border: #c7a44b !important;
+  --v07-xp-msg-fill-a: #fff8cf !important;
+  --v07-xp-msg-fill-b: #fff1a8 !important;
+}
+
+html.vortex07-active :where(
+    #Body .error-msg,
+    #Body .vortex07-comments-status.is-error,
+    #Body .vortex07-forum-status.is-error,
+    #Body .vortex07-inbox-status.is-error,
+    #Body .vortex07-forum-mod-status.is-error,
+    #Body .vortex07-inbox-mod-status.is-error
+  ) {
+  --v07-xp-msg-icon: var(--v07-xp-error) !important;
+  --v07-xp-msg-border: #b15a5a !important;
+  --v07-xp-msg-fill-a: #fff1f1 !important;
+  --v07-xp-msg-fill-b: #ffdcdc !important;
+  color: #4a0000 !important;
+  -webkit-text-fill-color: #4a0000 !important;
+}
+
+html.vortex07-active :where(
+    #Body .vortex07-settings-status:not(:empty)
+  ) {
+  --v07-xp-msg-border: #9aa7c7 !important;
+  --v07-xp-msg-fill-a: #f9fbff !important;
+  --v07-xp-msg-fill-b: #e8edf8 !important;
+}
+
+html.vortex07-active .v07-xp-dialog {
+  border: 2px solid !important;
+  border-color: var(--vx-luna-mid) var(--vx-luna-border) var(--vx-luna-border) var(--vx-luna-hi) !important;
+  background: #ece9d8 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+  color: #000 !important;
+  font: 11px/1.35 var(--vx-ui-font) !important;
+  border-radius: 8px 8px 0 0 !important;
+}
+
+html.vortex07-active .v07-xp-titlebar {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 22px !important;
+  padding: 2px 4px 2px 7px !important;
+  background: linear-gradient(
+    180deg,
+    var(--vx-luna-title-a) 0%,
+    var(--vx-luna-title-b) 52%,
+    var(--vx-luna-title-c) 100%
+  ) !important;
+  color: #fff !important;
+  font: bold 11px/1.2 var(--vx-ui-font) !important;
+  border-radius: 6px 6px 0 0 !important;
+}
+
+/* Authentic Windows XP Balloon Tips — clean classic quality */
+html.vortex07-active .vortex07-xp-balloon,
+html.vortex07-active .vortex07-xp-balloon * {
+  font-family: Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  -webkit-font-smoothing: auto !important;
+  image-rendering: auto !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon {
+  position: fixed !important;
+  z-index: 2147483647 !important;
+  box-sizing: border-box !important;
+  width: 240px !important;
+  max-width: min(240px, calc(100vw - 8px)) !important;
+  padding: 8px 10px !important;
+  background: #ffffe1 !important;
+  background-color: #ffffe1 !important;
+  background-image: none !important;
+  border: 1px solid #000 !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+  font: 9pt/1.35 Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  text-align: left !important;
+  opacity: 0 !important;
+  transform: none !important;
+  transition: opacity 0.1s linear !important;
+  pointer-events: none !important;
+  overflow: visible !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon.is-hiding {
+  opacity: 0 !important;
+  transform: none !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon--toast {
+  bottom: 20px !important;
+  right: 20px !important;
+  left: auto !important;
+  top: auto !important;
+  width: 260px !important;
+  max-width: min(260px, calc(100vw - 24px)) !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon--toast.is-visible {
+  pointer-events: auto !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon--hover,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored {
+  pointer-events: none !important;
+  overflow: visible !important;
+}
+
+/* XP balloon tip stem (points at the control) */
+html.vortex07-active .vortex07-xp-balloon--hover::before,
+html.vortex07-active .vortex07-xp-balloon--hover::after,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored::before,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored::after {
+  content: "" !important;
+  position: absolute !important;
+  left: var(--v07-tail-x, 24px) !important;
+  width: 0 !important;
+  height: 0 !important;
+  border-style: solid !important;
+  pointer-events: none !important;
+  z-index: 2 !important;
+  filter: none !important;
+}
+
+/* Tail on top — balloon sits below the target */
+html.vortex07-active .vortex07-xp-balloon--hover[data-tail="top"]::before,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored[data-tail="top"]::before {
+  top: -8px !important;
+  margin-left: -7px !important;
+  border-width: 0 7px 8px 7px !important;
+  border-color: transparent transparent #000 transparent !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon--hover[data-tail="top"]::after,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored[data-tail="top"]::after {
+  top: -6px !important;
+  margin-left: -6px !important;
+  border-width: 0 6px 7px 6px !important;
+  border-color: transparent transparent #ffffe1 transparent !important;
+}
+
+/* Tail on bottom — balloon sits above the target */
+html.vortex07-active .vortex07-xp-balloon--hover[data-tail="bottom"]::before,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored[data-tail="bottom"]::before {
+  bottom: -8px !important;
+  top: auto !important;
+  margin-left: -7px !important;
+  border-width: 8px 7px 0 7px !important;
+  border-color: #000 transparent transparent transparent !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon--hover[data-tail="bottom"]::after,
+html.vortex07-active .vortex07-xp-balloon--toast-anchored[data-tail="bottom"]::after {
+  bottom: -6px !important;
+  top: auto !important;
+  margin-left: -6px !important;
+  border-width: 7px 6px 0 6px !important;
+  border-color: #ffffe1 transparent transparent transparent !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  font: bold 11px/1.25 Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  margin: 0 0 4px 0 !important;
+  padding: 0 14px 0 0 !important;
+  border-bottom: none !important;
+  background: transparent !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-icon {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-icon svg {
+  display: block !important;
+  width: 14px !important;
+  height: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-title {
+  min-width: 0 !important;
+  word-wrap: break-word !important;
+  font: bold 11px/1.25 Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-body {
+  font: 11px/1.4 Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  color: #222 !important;
+  -webkit-text-fill-color: #222 !important;
+  margin: 0 !important;
+  /* Align under title (past 16px icon + 7px gap) like classic XP tips */
+  padding: 0 0 0 23px !important;
+  word-wrap: break-word !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-body[hidden] {
+  display: none !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon:has(.vortex07-xp-balloon-body[hidden]) .vortex07-xp-balloon-header {
+  margin-bottom: 0 !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-close {
+  position: absolute !important;
+  top: 3px !important;
+  right: 3px !important;
+  width: 16px !important;
+  height: 16px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #666 !important;
+  -webkit-text-fill-color: #666 !important;
+  font: bold 12px/16px Tahoma, sans-serif !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  pointer-events: auto !important;
+}
+
+html.vortex07-active .vortex07-xp-balloon-close:hover {
+  color: #000 !important;
+  background: rgba(0, 0, 0, 0.06) !important;
+}
+
+/* Kill playvortex CSS pseudo tooltips — keep interactive tippy menus alive */
+html.vortex07-active .has-tooltip::before,
+html.vortex07-active .has-tooltip::after,
+html.vortex07-active [tooltip]::before,
+html.vortex07-active [tooltip]::after,
+html.vortex07-active [data-tooltip]::before,
+html.vortex07-active [data-tooltip]::after {
+  content: none !important;
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html.vortex07-active .MuiTooltip-tooltip,
+html.vortex07-active .tooltip-inner {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Generic .tooltip / role=tooltip — hide unless we XP-skinned them */
+html.vortex07-active .tooltip:not(.vortex07-xp-balloon):not(.vortex07-xp-tippy):not(.vortex07-xp-report-dialog),
+html.vortex07-active [role="tooltip"]:not(.vortex07-xp-balloon):not(.vortex07-xp-tippy):not(.tippy-box) {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Tippy / report click menus — authentic XP balloon, not dark modern chrome */
+html.vortex07-active .tippy-box,
+html.vortex07-active .vortex07-xp-tippy,
+html.vortex07-active [data-tippy-root] .tippy-box,
+html.vortex07-active [id^="tippy-"] .tippy-box {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #ffffe1 !important;
+  background-color: #ffffe1 !important;
+  background-image: none !important;
+  border: 1px solid #000 !important;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  font: 9pt Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  padding: 0 !important;
+  max-width: min(260px, calc(100vw - 16px)) !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html.vortex07-active .tippy-box *,
+html.vortex07-active .vortex07-xp-tippy *,
+html.vortex07-active [data-tippy-root] .tippy-box * {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  font-family: Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+html.vortex07-active .tippy-content,
+html.vortex07-active .vortex07-xp-tippy .tippy-content {
+  display: block !important;
+  visibility: visible !important;
+  padding: 8px 10px !important;
+  background: transparent !important;
+  color: #000 !important;
+  font: 8.5pt/1.35 Tahoma, "MS Sans Serif", sans-serif !important;
+}
+
+html.vortex07-active .tippy-arrow,
+html.vortex07-active .tippy-box > .tippy-arrow {
+  color: #ffffe1 !important;
+}
+
+html.vortex07-active .tippy-box[data-placement^="top"] > .tippy-arrow::before,
+html.vortex07-active .tippy-box[data-placement^="bottom"] > .tippy-arrow::before,
+html.vortex07-active .tippy-box[data-placement^="left"] > .tippy-arrow::before,
+html.vortex07-active .tippy-box[data-placement^="right"] > .tippy-arrow::before {
+  border-color: transparent !important;
+  color: #ffffe1 !important;
+}
+
+/* Report tippy as a small XP window when it has actions */
+html.vortex07-active .tippy-box.vortex07-xp-report-dialog,
+html.vortex07-active .vortex07-xp-tippy.vortex07-xp-report-dialog,
+html.vortex07-active [popover].vortex07-xp-report-dialog {
+  background: #ece9d8 !important;
+  background-color: #ece9d8 !important;
+  border: 2px solid !important;
+  border-color: var(--vx-luna-mid) var(--vx-luna-border) var(--vx-luna-border) var(--vx-luna-hi) !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+  padding: 0 0 8px !important;
+  min-width: 160px !important;
+}
+
+html.vortex07-active .tippy-box.vortex07-xp-report-dialog .tippy-content,
+html.vortex07-active .vortex07-xp-tippy.vortex07-xp-report-dialog .tippy-content {
+  padding: 8px 10px !important;
+}
+
+html.vortex07-active .tippy-box.vortex07-xp-report-dialog button,
+html.vortex07-active .vortex07-xp-tippy.vortex07-xp-report-dialog button,
+html.vortex07-active .tippy-box.vortex07-xp-report-dialog a,
+html.vortex07-active [popover].vortex07-xp-report-dialog button,
+html.vortex07-active [popover].vortex07-xp-report-dialog a {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 0 4px !important;
+  padding: 3px 8px !important;
+  text-align: left !important;
+  background: linear-gradient(180deg, #fff 0%, #ece9d8 48%, #d4d0c8 100%) !important;
+  border: 1px solid !important;
+  border-color: #fff #404040 #404040 #fff !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+  font: 11px Tahoma, "MS Sans Serif", sans-serif !important;
+  cursor: pointer !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active .tippy-box.vortex07-xp-report-dialog button:hover,
+html.vortex07-active .vortex07-xp-tippy.vortex07-xp-report-dialog button:hover,
+html.vortex07-active [popover].vortex07-xp-report-dialog button:hover,
+html.vortex07-active [popover].vortex07-xp-report-dialog a:hover {
+  background: #316ac5 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-color: #316ac5 !important;
+}
+
+/* Report flag — XP beveled button, not flat modern chrome */
+html.vortex07-active #Body .report-btn,
+html.vortex07-active .report-btn,
+html.vortex07-active #Body .vortex07-report-btn,
+html.vortex07-active .vortex07-report-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #e8e8e8 46%, #d0d0d0 100%) !important;
+  border: 1px solid #999 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #666 !important;
+  border-right-color: #666 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+  cursor: pointer !important;
+  position: relative !important;
+  transition: none !important;
+  filter: none !important;
+}
+
+html.vortex07-active #Body .report-btn i,
+html.vortex07-active .report-btn i,
+html.vortex07-active #Body .report-btn svg,
+html.vortex07-active .report-btn svg,
+html.vortex07-active #Body .vortex07-report-btn i,
+html.vortex07-active .vortex07-report-btn i,
+html.vortex07-active #Body .vortex07-report-btn svg,
+html.vortex07-active .vortex07-report-btn svg {
+  font-size: 11px !important;
+  width: 12px !important;
+  height: 12px !important;
+  color: #222 !important;
+  -webkit-text-fill-color: #222 !important;
+}
+
+html.vortex07-active #Body .report-btn:hover,
+html.vortex07-active .report-btn:hover,
+html.vortex07-active #Body .vortex07-report-btn:hover,
+html.vortex07-active .vortex07-report-btn:hover {
+  background: linear-gradient(180deg, #fff 0%, #eee 45%, #ddd 46%, #ccc 100%) !important;
+}
+
+html.vortex07-active #Body .report-btn:active,
+html.vortex07-active .report-btn:active,
+html.vortex07-active #Body .vortex07-report-btn:active,
+html.vortex07-active .vortex07-report-btn:active {
+  background: #d4d0c8 !important;
+  border-color: #666 #fff #fff #666 !important;
+}
+
+/* Support / help FAB — XP beveled chrome instead of flat black blob */
+html.vortex07-active .vortex07-xp-support-fab,
+html.vortex07-active button.vortex07-xp-support-fab,
+html.vortex07-active a.vortex07-xp-support-fab {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #e8e8e8 46%, #d0d0d0 100%) !important;
+  border: 1px solid #999 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #666 !important;
+  border-right-color: #666 !important;
+  border-radius: 0 !important;
+  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.25) !important;
+  color: #000 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  filter: none !important;
+}
+
+/* XP Dialog Overlay */
+html.vortex07-active .vortex07-xp-overlay {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background: rgba(0, 0, 0, 0.4) !important;
+  z-index: 2147483646 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 20px !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog {
+  min-width: 360px !important;
+  max-width: 500px !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.4) !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+html.vortex07-active .vortex07-xp-titlebar__icon {
+  width: 16px !important;
+  height: 16px !important;
+  margin-right: 6px !important;
+  display: block !important;
+}
+
+html.vortex07-active .vortex07-xp-titlebar__text {
+  flex: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.vortex07-active .vortex07-xp-titlebar__close {
+  width: 20px !important;
+  height: 20px !important;
+  border: none !important;
+  background: transparent !important;
+  color: #fff !important;
+  font: 16px/1 sans-serif !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  margin-left: 8px !important;
+}
+
+html.vortex07-active .vortex07-xp-titlebar__close:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__body {
+  display: flex !important;
+  align-items: flex-start !important;
+  padding: 20px !important;
+  gap: 16px !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__icon {
+  flex-shrink: 0 !important;
+  width: 48px !important;
+  height: 48px !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__icon img {
+  width: 48px !important;
+  height: 48px !important;
+  display: block !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__message {
+  flex: 1 !important;
+  font: 11px/1.5 var(--vx-ui-font) !important;
+  color: #000 !important;
+  word-wrap: break-word !important;
+  min-width: 0 !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding: 12px 20px !important;
+  background: linear-gradient(180deg, #fff 0%, #f5f5f5 100%) !important;
+  border-top: 1px solid #ccc !important;
+}
+
+html.vortex07-active .vortex07-xp-dialog__btn {
+  min-width: 80px !important;
+  padding: 4px 16px !important;
+}
+
+
 html.vortex07-active,
 html.vortex07-active body {
-  background: var(--vx-page-bg) !important;
+  background-color: var(--vx-page-bg) !important;
+  background-image: var(--v07-page-bg-img, none) !important;
+  background-size: cover !important;
+  background-position: center top !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
   color: var(--vx-text) !important;
   font-family: var(--vx-font) !important;
   font-size: var(--vx-size) !important;
@@ -117,6 +881,8 @@ html.vortex07-active #Container > .vortex07-footer {
 
 html.vortex07-active #Header {
   width: 100%;
+  overflow: visible !important;
+  z-index: 40 !important;
 }
 
 html.vortex07-active #Banner {
@@ -126,6 +892,9 @@ html.vortex07-active #Banner {
   min-height: 68px;
   padding: 4px 8px;
   gap: 6px;
+  overflow: visible !important;
+  position: relative;
+  z-index: 41;
   box-sizing: border-box;
   background-color: #c8c8e0;
   background-image: var(--v07-topbar-bg, none);
@@ -142,27 +911,37 @@ html.vortex07-active.vortex07-dark #Banner {
 
 html.vortex07-active #Options {
   flex: 0 0 auto;
-  min-width: 110px;
+  min-width: 0;
   z-index: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
 }
 
 html.vortex07-active #Authentication {
-  display: inline-block;
-  padding: 2px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--vx-chip-h);
+  padding: 0 8px;
   font-size: 11px;
-  line-height: 1.3;
+  line-height: 1;
   white-space: nowrap;
   font-family: var(--vx-ui-font);
   font-weight: 700;
   color: #000 !important;
-  background: #fff;
-  border: 1px solid #000;
-  border-top-color: #ccc;
-  border-left-color: #ccc;
-  border-bottom-color: #666;
-  border-right-color: #666;
+  /* XP raised panel — square corners */
+  background: #ece9d8;
+  border: 1px solid #716f64;
+  border-top-color: #fff;
+  border-left-color: #fff;
+  border-bottom-color: #404040;
+  border-right-color: #404040;
+  border-radius: 0;
   box-shadow: none;
   text-shadow: none;
+  box-sizing: border-box;
 }
 
 html.vortex07-active #Authentication .vortex07-auth-label {
@@ -183,21 +962,24 @@ html.vortex07-active .vortex07-signout-link:hover {
 }
 
 html.vortex07-active.vortex07-dark #Authentication {
-  color: #f0ecfc !important;
-  background: #1a1430;
-  border-top-color: #7a6a9a;
-  border-left-color: #7a6a9a;
-  border-bottom-color: #1a1028;
-  border-right-color: #1a1028;
+  color: #000 !important;
+  background: #ece9d8;
+  border: 1px solid #716f64;
+  border-top-color: #fff;
+  border-left-color: #fff;
+  border-bottom-color: #404040;
+  border-right-color: #404040;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 html.vortex07-active.vortex07-dark #Authentication .vortex07-auth-label {
-  color: #f0ecfc !important;
+  color: #000 !important;
 }
 
 html.vortex07-active.vortex07-dark #Authentication a,
 html.vortex07-active.vortex07-dark .vortex07-signout-link {
-  color: #b8d4ff !important;
+  color: #0000ff !important;
 }
 
 html.vortex07-active #Logo {
@@ -233,30 +1015,34 @@ html.vortex07-active #Logo .vortex07-logo-img {
 
 html.vortex07-active #Alerts {
   flex: 0 0 auto;
-  min-width: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
-  z-index: 2;
+  min-width: 0;
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  position: relative;
+  z-index: 42;
 }
 
-/* Classic yellow Download CTA — top-right of banner (not in purple nav) */
+/* Classic yellow PLAY NOW CTA — same height as banner chips */
 html.vortex07-active #Alerts .vortex07-topbar-download {
   display: inline-block !important;
-  width: 118px !important;
-  height: 28px !important;
+  width: 95px !important;
+  height: var(--vx-chip-h) !important;
   flex: 0 0 auto !important;
   margin: 0 !important;
   padding: 0 !important;
   border: none !important;
-  border-radius: 0 !important;
+  border-radius: var(--vx-chip-r) !important;
   box-shadow: none !important;
   background-color: transparent !important;
   background-image: var(--v07-btn-download) !important;
   background-repeat: no-repeat !important;
   background-position: center !important;
   background-size: contain !important;
+  image-rendering: auto !important;
   color: transparent !important;
   font-size: 0 !important;
   line-height: 0 !important;
@@ -272,6 +1058,209 @@ html.vortex07-active #Alerts .vortex07-topbar-download:hover {
 
 html.vortex07-active #Alerts .vortex07-topbar-download:active {
   filter: brightness(0.94);
+}
+
+/* Inbox lives on the left beside Sign Out — not in #Alerts */
+html.vortex07-active #Alerts .vortex07-inbox-header-btn {
+  display: none !important;
+}
+
+html.vortex07-active #Alerts .vortex07-topbar-download {
+  order: 1 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-players-online {
+  order: 2 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip {
+  order: 3 !important;
+}
+
+/*
+ * Banner chips — all same height, soft XP round (3px).
+ * Purple Luna border (Vortex brand), not classic blue.
+ */
+html.vortex07-active .vortex07-rbx-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: var(--vx-chip-h) !important;
+  min-height: var(--vx-chip-h) !important;
+  padding: 0 10px 1px 6px !important;
+  border: 1px solid var(--vx-luna-border) !important;
+  border-radius: var(--vx-chip-r) !important;
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #ffffff 45%,
+      #ece9d8 46%,
+      #d4d0c8 100%
+    ) !important;
+  box-shadow:
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 rgba(113, 111, 100, 0.35) !important;
+  font: 11px/1 Tahoma, "MS Sans Serif", sans-serif !important;
+  font-weight: 400 !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+  cursor: default !important;
+  box-sizing: border-box !important;
+  white-space: nowrap !important;
+  user-select: none !important;
+  vertical-align: middle !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  outline: none !important;
+}
+
+html.vortex07-active a.vortex07-rbx-chip,
+html.vortex07-active button.vortex07-rbx-chip {
+  cursor: pointer !important;
+  font-weight: 700 !important;
+}
+
+/* XP Luna hover — orange ring (system), purple brand border otherwise */
+html.vortex07-active .vortex07-rbx-chip:hover {
+  border-color: #ffc83c !important;
+  box-shadow:
+    0 0 0 1px #ffc83c,
+    inset 1px 1px 0 #fff,
+    inset -1px -1px 0 rgba(113, 111, 100, 0.25) !important;
+  filter: none;
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fff8e8 45%,
+      #f0e6c8 46%,
+      #e0d4b0 100%
+    ) !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip:active {
+  border-color: var(--vx-luna-border) !important;
+  background: #d4d0c8 !important;
+  box-shadow:
+    inset 1px 1px 2px rgba(0, 0, 0, 0.28),
+    inset -1px -1px 0 #fff !important;
+  padding: 1px 9px 0 7px !important;
+  filter: none;
+}
+
+html.vortex07-active .vortex07-rbx-chip--gold {
+  background:
+    linear-gradient(
+      180deg,
+      #fffef0 0%,
+      #fff6c0 45%,
+      #f5cd2f 46%,
+      #e0b820 100%
+    ) !important;
+  border-color: #8a6a10 !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip--gold:hover {
+  border-color: #ffc83c !important;
+  background:
+    linear-gradient(
+      180deg,
+      #ffffff 0%,
+      #fff8d0 45%,
+      #ffe566 46%,
+      #f0c020 100%
+    ) !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip__icon {
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  flex: 0 0 16px !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  border-radius: 0 !important;
+  mix-blend-mode: multiply !important;
+  image-rendering: auto !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip__icon--inbox {
+  background-image: var(--v07-icon-inbox) !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip__icon--online {
+  background-image: var(--v07-icon-online) !important;
+}
+
+html.vortex07-active .vortex07-rbx-chip__icon--vp {
+  background-image: var(--v07-icon-vp) !important;
+  mix-blend-mode: normal !important;
+}
+
+/* Inbox — left of banner beside auth / Sign Out */
+html.vortex07-active #Options .vortex07-inbox-header-btn,
+html.vortex07-active #Authentication .vortex07-inbox-header-btn {
+  position: relative !important;
+  margin: 0 !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Options .vortex07-inbox-header-btn:hover,
+html.vortex07-active #Authentication .vortex07-inbox-header-btn:hover {
+  filter: none !important;
+}
+
+html.vortex07-active #Options .vortex07-inbox-header-btn.has-unread,
+html.vortex07-active #Authentication .vortex07-inbox-header-btn.has-unread {
+  background:
+    linear-gradient(
+      180deg,
+      #fffef0 0%,
+      #fff6c0 45%,
+      #f5cd2f 46%,
+      #e0b820 100%
+    ) !important;
+  border-color: #8a6a10 !important;
+}
+
+html.vortex07-active #Options .vortex07-inbox-header-btn.is-active,
+html.vortex07-active #Authentication .vortex07-inbox-header-btn.is-active {
+  background: #d4d0c8 !important;
+  border-color: var(--vx-luna-border) !important;
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.28) !important;
+  filter: none !important;
+}
+
+html.vortex07-active #Options .vortex07-inbox-badge,
+html.vortex07-active #Authentication .vortex07-inbox-badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -6px !important;
+  min-width: 14px !important;
+  height: 14px !important;
+  padding: 0 3px !important;
+  border: 1px solid #800 !important;
+  border-radius: 7px !important;
+  background: #c33 !important;
+  color: #fff !important;
+  font: bold 9px/14px Tahoma, Verdana, sans-serif !important;
+  text-align: center !important;
+}
+
+html.vortex07-active.vortex07-dark #Options .vortex07-inbox-header-btn,
+html.vortex07-active.vortex07-dark #Authentication .vortex07-inbox-header-btn {
+  /* Keep silver gloss even in dark theme — chips sit on the banner collage */
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
 }
 
 html.vortex07-active #Alerts .vortex07-theme-chip {
@@ -330,31 +1319,52 @@ html.vortex07-active .vortex07-nav-search form {
 }
 
 html.vortex07-active .vortex07-nav-search input {
-  height: 20px;
-  padding: 1px 4px;
-  border: 1px solid #666;
-  border-top-color: #333;
-  border-left-color: #333;
+  height: 21px;
+  padding: 2px 4px 1px;
+  /* XP sunken edit control */
+  border: 1px solid #7f9db9;
+  border-top-color: #7a96ac;
+  border-left-color: #7a96ac;
+  border-right-color: #c3d4e4;
+  border-bottom-color: #c3d4e4;
   border-radius: 0;
-  font: 11px var(--vx-ui-font);
+  font: 11px/1.2 Tahoma, "MS Sans Serif", sans-serif;
   background: #fff;
   color: #000;
-  width: 140px;
+  width: 148px;
+  box-shadow: inset 1px 1px 0 #a0b0c0;
+  outline: none;
+}
+
+html.vortex07-active .vortex07-nav-search input:focus {
+  border-color: var(--vx-luna-border);
+  box-shadow: 0 0 0 1px var(--vx-luna-border);
 }
 
 html.vortex07-active .vortex07-nav-search button {
   height: 22px;
-  padding: 0 8px;
-  font: bold 11px var(--vx-ui-font);
-  color: #1a1430;
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 48%, #e0e0e0 52%, #d0d0d0 100%);
-  border: 1px solid #999;
-  border-top-color: #ccc;
-  border-left-color: #ccc;
-  border-bottom-color: #666;
-  border-right-color: #666;
-  border-radius: 0;
+  padding: 0 10px 1px;
+  font: 11px/1 Tahoma, "MS Sans Serif", sans-serif;
+  font-weight: 400;
+  color: #000;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #ece9d8 46%, #d4d0c8 100%);
+  border: 1px solid var(--vx-luna-border);
+  border-radius: var(--vx-chip-r);
+  box-shadow: inset 1px 1px 0 #fff;
   cursor: pointer;
+}
+
+html.vortex07-active .vortex07-nav-search button:hover {
+  border-color: #ffc83c;
+  box-shadow: 0 0 0 1px #ffc83c, inset 1px 1px 0 #fff;
+  background: linear-gradient(180deg, #ffffff 0%, #fff8e8 45%, #f0e6c8 46%, #e0d4b0 100%);
+}
+
+html.vortex07-active .vortex07-nav-search button:active {
+  background: #d4d0c8;
+  border-color: var(--vx-luna-border);
+  box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.28);
+  padding: 1px 9px 0 11px;
 }
 
 html.vortex07-active .Navigation .MenuItem,
@@ -421,7 +1431,7 @@ html.vortex07-active #Body > main {
   padding: 8px !important;
 }
 
-/* Load notice sits above main content — not a full page panel */
+/* Load notice sits above main content â€” not a full page panel */
 html.vortex07-active #Body > .load-notice {
   margin: 0 0 8px !important;
   padding: 4px 8px !important;
@@ -441,7 +1451,7 @@ html.vortex07-active #Body > .load-notice svg {
   height: 12px !important;
 }
 
-/* Download page — hero + 3 columns */
+/* Download page â€” hero + 3 columns */
 html.vortex07-active #Body .vortex07-download-shell {
   padding: 0 !important;
   overflow: hidden !important;
@@ -612,7 +1622,7 @@ html.vortex07-active #Body h1:not(.home-greeting) {
   box-shadow: none !important;
 }
 
-/* Terms / Privacy (Termly markup in <main>) — beat inline #595959 / body #e5e5ea */
+/* Terms / Privacy (Termly markup in <main>) â€” beat inline #595959 / body #e5e5ea */
 html.vortex07-active main,
 html.vortex07-active main[style],
 html.vortex07-active #Body main,
@@ -684,7 +1694,7 @@ html.vortex07-active #Body .profile-header {
   box-shadow: none !important;
 }
 
-/* ---- Home intro / friends / games — tight 2007 density ---- */
+/* ---- Home intro / friends / games â€” tight 2007 density ---- */
 
 html.vortex07-active #Body .home-intro {
   display: flex !important;
@@ -838,7 +1848,7 @@ html.vortex07-active #Body .friend-avatar {
   image-rendering: auto !important;
 }
 
-/* Status lives as text under the name — kill dots/icons on home friends */
+/* Status lives as text under the name â€” kill dots/icons on home friends */
 html.vortex07-active #Body .friend-card .status-dot,
 html.vortex07-active #Body .friend-avatar-wrap .status-dot,
 html.vortex07-active #Body .friend-status::before,
@@ -973,19 +1983,19 @@ html.vortex07-active #Body .game-card-stat i {
   vertical-align: -1px !important;
 }
 
-/* ---- Game detail (place page) — clean 2007, light + dark ---- */
+/* ---- Game detail (place page) â€” clean 2007, light + dark ---- */
 
-/* Classic place layout: wider thumb left, title/play right, about, then stats */
+/* Classic place layout: wider thumb left, title/play right, About/Servers tabs, stats */
 html.vortex07-active #Body .page:has(> .game-banner) {
   display: grid !important;
   grid-template-columns: minmax(300px, 442px) minmax(0, 1fr) !important;
   grid-template-areas:
     "banner header"
-    "about about"
+    "panels panels"
     "stats stats" !important;
   column-gap: 12px !important;
   row-gap: 10px !important;
-  align-items: start !important;
+  align-items: stretch !important;
 }
 
 html.vortex07-active #Body .page:has(> .game-banner) > .game-banner {
@@ -996,8 +2006,13 @@ html.vortex07-active #Body .page:has(> .game-banner) > .game-detail-header {
   grid-area: header !important;
 }
 
+html.vortex07-active #Body .page:has(> .game-banner) > .vortex07-game-panels {
+  grid-area: panels !important;
+}
+
+/* Unwrapped boxes (before enhance) still land in the panels slot */
 html.vortex07-active #Body .page:has(> .game-banner) > .game-description-box {
-  grid-area: about !important;
+  grid-area: panels !important;
 }
 
 html.vortex07-active #Body .page:has(> .game-banner) > .game-detail-stats,
@@ -1045,6 +2060,26 @@ html.vortex07-active #Body .game-detail-header {
   box-shadow: none !important;
   max-width: none !important;
   width: 100% !important;
+  min-height: 100% !important;
+  height: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* Play + likes/dislikes row pinned to bottom of header (beside banner) */
+html.vortex07-active #Body .game-detail-header .vortex07-game-actions {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 14px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-top: auto !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  order: 99 !important;
 }
 
 html.vortex07-active #Body .game-detail-info {
@@ -1079,7 +2114,7 @@ html.vortex07-active #Body .game-detail-creator a {
   font-weight: 700 !important;
 }
 
-/* Stats live under About (moved by layout.js) — classic place footer row */
+/* Stats live under About (moved by layout.js) â€” classic place footer row */
 html.vortex07-active #Body .game-detail-stats,
 html.vortex07-active #Body .vortex07-game-stats-bar {
   display: flex !important;
@@ -1091,6 +2126,212 @@ html.vortex07-active #Body .vortex07-game-stats-bar {
   background: transparent !important;
   border: none !important;
   border-top: 1px solid #ccc !important;
+}
+
+/* Classic Roblox likes / dislikes â€” beside Play: [up+count] [bar] [down+count] */
+html.vortex07-active #Body .vortex07-game-actions .vortex07-game-rating,
+html.vortex07-active #Body .game-detail-header .vortex07-game-rating {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 0 1 180px !important;
+  width: 180px !important;
+  min-width: 160px !important;
+  max-width: 200px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  user-select: none !important;
+  order: unset !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-side {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-btn,
+html.vortex07-active #Body button.vortex07-game-rating-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  min-height: 18px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  cursor: pointer !important;
+  line-height: 0 !important;
+  overflow: visible !important;
+  color: inherit !important;
+  -webkit-text-fill-color: inherit !important;
+  font-size: 0 !important;
+  filter: none !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-btn:hover,
+html.vortex07-active #Body .vortex07-game-rating-btn:focus,
+html.vortex07-active #Body .vortex07-game-rating-btn:active,
+html.vortex07-active #Body button.vortex07-game-rating-btn:hover {
+  background: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-btn .vortex07-game-rating-svg,
+html.vortex07-active #Body .vortex07-game-rating-btn svg {
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  margin: 0 auto !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-fill {
+  fill: transparent !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-stroke {
+  fill: none !important;
+  stroke-width: 1.25 !important;
+  stroke-linejoin: round !important;
+  stroke-linecap: round !important;
+}
+
+/* Like = green outline; filled when selected */
+html.vortex07-active #Body .vortex07-game-rating-up .vortex07-game-rating-stroke {
+  stroke: #2f9b3a !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-up.is-on .vortex07-game-rating-fill {
+  fill: #2f9b3a !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-up.is-on .vortex07-game-rating-stroke {
+  stroke: #1f7a2c !important;
+}
+
+/* Dislike = red outline; filled when selected */
+html.vortex07-active #Body .vortex07-game-rating-down .vortex07-game-rating-stroke {
+  stroke: #c23030 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-down.is-on .vortex07-game-rating-fill {
+  fill: #c23030 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-down.is-on .vortex07-game-rating-stroke {
+  stroke: #9a2020 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+html.vortex07-active #Body .vortex07-game-rating-btn:disabled {
+  opacity: 0.55 !important;
+  cursor: default !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-bar {
+  flex: 1 1 auto !important;
+  align-self: center !important;
+  width: auto !important;
+  min-width: 72px !important;
+  /* Sit on the thumb row (lift above the count line) */
+  margin: 0 0 13px !important;
+  padding: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-track {
+  position: relative !important;
+  height: 6px !important;
+  border: 1px solid #6a6a6a !important;
+  background: #c44 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-track.is-empty {
+  background: #b0b0b0 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-likes {
+  position: absolute !important;
+  left: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 0%;
+  background: #3a3 !important;
+  z-index: 1 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-segments {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  z-index: 2 !important;
+  pointer-events: none !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-segments > span {
+  flex: 1 1 0 !important;
+  border-right: 1px dotted rgba(255, 255, 255, 0.95) !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-segments > span:last-child {
+  border-right: none !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-like-count,
+html.vortex07-active #Body .vortex07-game-rating-dislike-count {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  text-align: center !important;
+  font: bold 11px/1.1 var(--vx-ui-font) !important;
+  letter-spacing: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-like-count {
+  color: #1f7a2c !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating-dislike-count {
+  color: #a02828 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-rating.is-login-hint {
+  outline: 1px dotted #886 !important;
+  outline-offset: 2px !important;
 }
 
 html.vortex07-active #Body .game-detail-info .game-detail-stats {
@@ -1129,15 +2370,16 @@ html.vortex07-active #Body .game-stat-label {
   font-weight: 400 !important;
 }
 
-html.vortex07-active #Body .btn-play {
-  flex: 0 0 auto !important;
-  align-self: flex-start !important;
+html.vortex07-active #Body .btn-play,
+html.vortex07-active #Body .vortex07-game-actions .btn-play {
+  flex: 0 0 148px !important;
+  align-self: center !important;
   display: inline-block !important;
   width: 148px !important;
   height: 42px !important;
   min-width: 148px !important;
   max-width: 148px !important;
-  margin: 4px 0 0 !important;
+  margin: 0 !important;
   padding: 0 !important;
   border: none !important;
   border-radius: 0 !important;
@@ -1148,6 +2390,7 @@ html.vortex07-active #Body .btn-play {
   background-position: center !important;
   background-size: contain !important;
   color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
   font-size: 0 !important;
   line-height: 0 !important;
   text-indent: 0 !important;
@@ -1156,7 +2399,7 @@ html.vortex07-active #Body .btn-play {
   letter-spacing: 0 !important;
   overflow: hidden !important;
   cursor: pointer !important;
-  order: 2 !important;
+  order: unset !important;
 }
 
 html.vortex07-active #Body .game-detail-info {
@@ -1173,6 +2416,88 @@ html.vortex07-active #Body .btn-play:active {
   filter: brightness(0.94);
 }
 
+/* Classic Roblox place tabs â€” About | Servers | Comments (flex row) */
+html.vortex07-active #Body .vortex07-game-panels {
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tabs {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 0 0 4px !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab {
+  position: relative !important;
+  bottom: -1px !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 4px 14px 5px !important;
+  border: 1px solid #999 !important;
+  border-bottom-color: #999 !important;
+  border-radius: 0 !important;
+  background: #e8e8e8 !important;
+  background-image: linear-gradient(180deg, #f4f4f4 0%, #ddd 100%) !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #444 !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  z-index: 0 !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab:hover {
+  background: #f0f0f0 !important;
+  background-image: linear-gradient(180deg, #fafafa 0%, #e8e8e8 100%) !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab.is-active {
+  background: #fff !important;
+  background-image: none !important;
+  border-color: #999 !important;
+  border-bottom-color: #fff !important;
+  color: #000 !important;
+  z-index: 2 !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab-panels {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab-panel {
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  max-width: none !important;
+  width: 100% !important;
+  overflow: visible !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab-panel.is-active {
+  display: block !important;
+}
+
 html.vortex07-active #Body .game-description-box {
   max-width: none !important;
   width: 100% !important;
@@ -1184,6 +2509,10 @@ html.vortex07-active #Body .game-description-box {
   box-shadow: none !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-game-tab-panel.game-description-box {
+  border: none !important;
 }
 
 html.vortex07-active #Body .game-description-label {
@@ -1198,13 +2527,286 @@ html.vortex07-active #Body .game-description-label {
   border-bottom: 1px solid #ccc !important;
 }
 
+html.vortex07-active #Body .game-description-label[hidden] {
+  display: none !important;
+}
+
 html.vortex07-active #Body .game-description-text {
   margin: 0 !important;
-  padding: 8px !important;
+  padding: 10px !important;
   font: 11px/1.45 var(--vx-font) !important;
   color: #000 !important;
   background: transparent !important;
   white-space: pre-wrap !important;
+}
+
+/* Comments tab */
+html.vortex07-active #Body .vortex07-game-comments {
+  padding: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-status {
+  min-height: 0 !important;
+  margin: 0 0 6px !important;
+  font: 11px/1.35 var(--vx-font) !important;
+  color: #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-status:empty {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-status.is-error {
+  color: #a00 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-compose {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  margin: 0 0 10px !important;
+  padding: 0 0 10px !important;
+  border-bottom: 1px solid #ccc !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-compose.is-locked {
+  border-bottom: 1px solid #ccc !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-label,
+html.vortex07-active #Body .vortex07-comments-login {
+  margin: 0 !important;
+  font: 11px/1.35 var(--vx-font) !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-input {
+  width: 100% !important;
+  min-height: 56px !important;
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  border: 1px solid #999 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  font: 11px/1.4 var(--vx-font) !important;
+  color: #000 !important;
+  resize: vertical !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 2px !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-empty {
+  margin: 4px 0 0 !important;
+  font: 11px/1.4 var(--vx-font) !important;
+  color: #666 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-item {
+  margin: 0 !important;
+  padding: 0 0 8px !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-item:last-child {
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 6px 10px !important;
+  margin: 0 0 3px !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-author {
+  font: bold 11px/1.3 var(--vx-font) !important;
+  color: #00a !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-author:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-when {
+  font: 10px/1.3 var(--vx-font) !important;
+  color: #777 !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-delete {
+  margin-left: auto !important;
+  padding: 1px 6px !important;
+  font: 10px/1.2 Verdana, Tahoma, sans-serif !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Body .vortex07-comments-body {
+  margin: 0 !important;
+  font: 11px/1.45 var(--vx-font) !important;
+  color: #000 !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+
+/* Servers tab â€” classic instance cards */
+html.vortex07-active #Body .server-list,
+html.vortex07-active #Body #server-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 10px !important;
+  background: #fff !important;
+  border: none !important;
+  list-style: none !important;
+  box-sizing: border-box !important;
+}
+
+html.vortex07-active #Body .server-card {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 196px !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border: 1px solid #999 !important;
+  border-top-color: #ccc !important;
+  border-left-color: #ccc !important;
+  border-bottom-color: #666 !important;
+  border-right-color: #666 !important;
+  border-radius: 0 !important;
+  background: #f0f0f0 !important;
+  background-image: linear-gradient(180deg, #fafafa 0%, #e8e8e8 100%) !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .server-avatar-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  grid-template-rows: repeat(3, 1fr) !important;
+  gap: 3px !important;
+  margin: 0 0 6px !important;
+  padding: 4px !important;
+  border: 1px solid #bbb !important;
+  background: #fff !important;
+  box-sizing: border-box !important;
+  min-height: 148px !important;
+}
+
+html.vortex07-active #Body .server-avatar-cell,
+html.vortex07-active #Body a.server-avatar-cell {
+  display: block !important;
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #999 !important;
+  border-radius: 0 !important;
+  background: #ddd !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  line-height: 0 !important;
+}
+
+html.vortex07-active #Body a.server-avatar-cell:hover {
+  border-color: #0000cc !important;
+  outline: 1px solid #0000cc !important;
+  outline-offset: -1px !important;
+  z-index: 1 !important;
+}
+
+html.vortex07-active #Body .server-avatar-cell img,
+html.vortex07-active #Body .server-avatar-grid img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border: none !important;
+  border-radius: 0 !important;
+  pointer-events: none !important;
+}
+
+html.vortex07-active #Body .server-avatar-more {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font: bold 12px/1 Verdana, Tahoma, sans-serif !important;
+  color: #333 !important;
+  background: #e4e4e4 !important;
+  cursor: default !important;
+  line-height: 1 !important;
+}
+
+html.vortex07-active #Body .server-card-count {
+  margin: 0 0 6px !important;
+  padding: 0 1px !important;
+  font: 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #333 !important;
+  text-align: center !important;
+}
+
+html.vortex07-active #Body .server-card .btn-join,
+html.vortex07-active #Body a.btn-join {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  border: 1px solid #2a6a2a !important;
+  border-top-color: #8fdf8f !important;
+  border-left-color: #8fdf8f !important;
+  border-bottom-color: #1a4a1a !important;
+  border-right-color: #1a4a1a !important;
+  border-radius: 0 !important;
+  background: #6c6 !important;
+  background-image: linear-gradient(180deg, #9d9 0%, #6c6 45%, #4a4 100%) !important;
+  color: #030 !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Body .server-card .btn-join:hover,
+html.vortex07-active #Body a.btn-join:hover {
+  filter: brightness(1.06);
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .server-card .btn-join:active,
+html.vortex07-active #Body a.btn-join:active {
+  border-top-color: #1a4a1a !important;
+  border-left-color: #1a4a1a !important;
+  border-bottom-color: #8fdf8f !important;
+  border-right-color: #8fdf8f !important;
+  filter: brightness(0.96);
 }
 
 @media (max-width: 720px) {
@@ -1213,8 +2815,13 @@ html.vortex07-active #Body .game-description-text {
     grid-template-areas:
       "banner"
       "header"
-      "about"
+      "panels"
       "stats" !important;
+  }
+
+  html.vortex07-active #Body .server-card {
+    width: calc(50% - 5px) !important;
+    min-width: 160px !important;
   }
 }
 
@@ -1254,9 +2861,83 @@ html.vortex07-active.vortex07-dark #Body .vortex07-game-stats-bar {
   border-top-color: var(--vx-border-inner) !important;
 }
 
-html.vortex07-active.vortex07-dark #Body .game-description-box {
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-track {
+  border-color: #888 !important;
+  background: #a33 !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-track.is-empty {
+  background: #555 !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-likes {
+  background: #3d8f45 !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-like-count,
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-dislike-count {
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-like-count {
+  color: #6dcf78 !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-rating-dislike-count {
+  color: #ef7a7a !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .game-description-box,
+html.vortex07-active.vortex07-dark #Body .vortex07-game-tab-panels {
   background: var(--vx-panel-bg) !important;
   border-color: var(--vx-border) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-tab {
+  background: var(--vx-header-bg) !important;
+  background-image: none !important;
+  border-color: var(--vx-border) !important;
+  color: var(--vx-text-muted) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-game-tab.is-active {
+  background: var(--vx-panel-bg) !important;
+  border-bottom-color: var(--vx-panel-bg) !important;
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-label,
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-login,
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-body {
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-status {
+  color: var(--vx-text-muted) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-status.is-error {
+  color: #ef7a7a !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-compose,
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-item {
+  border-bottom-color: var(--vx-border-inner) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-input {
+  background: var(--vx-panel-bg) !important;
+  border-color: var(--vx-border) !important;
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-author {
+  color: var(--vx-link, #6af) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-when,
+html.vortex07-active.vortex07-dark #Body .vortex07-comments-empty {
+  color: var(--vx-text-muted) !important;
 }
 
 html.vortex07-active.vortex07-dark #Body .game-description-label {
@@ -1266,6 +2947,27 @@ html.vortex07-active.vortex07-dark #Body .game-description-label {
 
 html.vortex07-active.vortex07-dark #Body .game-description-text {
   color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .server-list,
+html.vortex07-active.vortex07-dark #Body #server-list {
+  background: var(--vx-panel-bg) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .server-card {
+  background: var(--vx-header-bg) !important;
+  background-image: none !important;
+  border-color: var(--vx-border) !important;
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .server-avatar-grid {
+  background: var(--vx-panel-bg) !important;
+  border-color: var(--vx-border-inner) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .server-card-count {
+  color: var(--vx-text-muted) !important;
 }
 
 html.vortex07-active.vortex07-dark #Body .btn-play {
@@ -1281,7 +2983,7 @@ html.vortex07-active #Body .section-sep {
   display: none !important;
 }
 
-/* Catalog surfaces — toolbox + plain item thumbs (not modern cards) */
+/* Catalog surfaces â€” toolbox + plain item thumbs (not modern cards) */
 html.vortex07-active #Body .catalog-layout {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -1355,7 +3057,7 @@ html.vortex07-active #Body .body-type-btn.active {
   z-index: 1 !important;
 }
 
-/* Catalog — hide Save; Roblox-style autosave status instead */
+/* Catalog â€” hide Save; Roblox-style autosave status instead */
 html.vortex07-active #Body #save-btn.vortex07-catalog-save-hidden,
 html.vortex07-active #Body #save-btn[data-vortex07-autosave="1"] {
   position: absolute !important;
@@ -1560,11 +3262,7 @@ html.vortex07-active #Body .body-colors-section.vortex07-body-colors-relocated::
   display: none !important;
 }
 
-html.vortex07-active #Body .body-colors-grid {
-  /* kept in DOM for site JS; visually unused */
-}
-
-/* Body Colors editor — big simple palette + optional Advanced limb map */
+/* Body Colors editor â€” big simple palette + optional Advanced limb map */
 html.vortex07-active #Body .vortex07-body-colors-panel {
   display: block !important;
   position: relative !important;
@@ -1631,7 +3329,7 @@ html.vortex07-active #Body .vortex07-body-advanced-toggle {
   accent-color: #0000cc !important;
 }
 
-/* Simple blocky body-part map — Advanced only */
+/* Simple blocky body-part map â€” Advanced only */
 html.vortex07-active #Body .vortex07-body-map {
   display: grid !important;
   grid-template-columns: 22px 48px 22px !important;
@@ -1747,7 +3445,7 @@ html.vortex07-active #Body .color-label {
   margin-top: 2px !important;
 }
 
-/* Classic BrickColor palette — larger 2007 tray */
+/* Classic BrickColor palette â€” larger 2007 tray */
 html.vortex07-active #Body .vortex07-color-palette {
   display: grid !important;
   grid-template-columns: repeat(6, 36px) !important;
@@ -1810,7 +3508,7 @@ html.vortex07-active #Body .vortex07-palette-swatch.vortex07-palette-equipped {
   z-index: 2 !important;
 }
 
-/* Shared blue corner tick — palette + equipped catalog items */
+/* Shared blue corner tick â€” palette + equipped catalog items */
 html.vortex07-active #Body .vortex07-palette-swatch.selected::after,
 html.vortex07-active #Body .vortex07-palette-swatch.vortex07-palette-equipped::after,
 html.vortex07-active #Body .market-card.equipped .item-image-wrap::after,
@@ -1844,7 +3542,7 @@ html.vortex07-active #Body .vortex07-palette-hint {
   text-align: left !important;
 }
 
-/* Catalog category strip — Clothing / Body + sub tabs */
+/* Catalog category strip â€” Clothing / Body + sub tabs */
 html.vortex07-active #Body .vortex07-catalog-nav {
   display: flex !important;
   flex-direction: column !important;
@@ -2008,7 +3706,7 @@ html.vortex07-active #Body .market-grid {
   justify-content: flex-start !important;
 }
 
-/* Body Colors tab — hide clothing/faces market entirely */
+/* Body Colors tab â€” hide clothing/faces market entirely */
 html.vortex07-active.vortex07-catalog-colors-only #Body .market-grid,
 html.vortex07-active #Body .vortex07-catalog-colors-only .market-grid,
 html.vortex07-active.vortex07-catalog-colors-only #Body #shimmer-view,
@@ -2022,7 +3720,7 @@ html.vortex07-active #Body .vortex07-catalog-colors-only .face-card {
   display: none !important;
 }
 
-/* Social friends grid — 6 columns, centered in the page panel */
+/* Social friends grid â€” 6 columns, centered in the page panel */
 html.vortex07-active #Body .user-grid {
   display: grid !important;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
@@ -2084,7 +3782,7 @@ html.vortex07-active #Body .face-card.equipped .item-image-wrap {
   outline-offset: -2px !important;
 }
 
-/* Fallback tick when card has no .item-image-wrap — pin to thumb corner */
+/* Fallback tick when card has no .item-image-wrap â€” pin to thumb corner */
 html.vortex07-active #Body .market-card.equipped:not(:has(.item-image-wrap))::after,
 html.vortex07-active #Body .face-card.equipped:not(:has(.item-image-wrap))::after {
   top: 96px !important;
@@ -2373,7 +4071,7 @@ html.vortex07-active #Body .modal-submit {
   box-shadow: none !important;
 }
 
-/* Settings modals live on <body>, not always inside #Body — style both */
+/* Settings modals live on <body>, not always inside #Body â€” style both */
 html.vortex07-active .modal-overlay,
 html.vortex07-active #Body .modal-overlay {
   background: rgba(80, 80, 90, 0.45) !important;
@@ -2382,35 +4080,64 @@ html.vortex07-active #Body .modal-overlay {
 }
 
 html.vortex07-active .modal,
-html.vortex07-active #Body .modal {
+html.vortex07-active #Body .modal,
+html.vortex07-active .modal.vortex07-xp-window,
+html.vortex07-active .modal.v07-xp-dialog,
+html.vortex07-active .vortex07-xp-report-dialog,
+html.vortex07-active [role="dialog"].v07-xp-dialog,
+html.vortex07-active [role="dialog"].vortex07-xp-window {
   position: relative !important;
   background: #ece9d8 !important;
+  background-color: #ece9d8 !important;
   background-image: none !important;
   border: 2px solid !important;
-  border-color: #fff #716f64 #716f64 #fff !important;
+  border-color: var(--vx-luna-mid) var(--vx-luna-border) var(--vx-luna-border) var(--vx-luna-hi) !important;
   border-radius: 0 !important;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
   color: #000 !important;
   -webkit-text-fill-color: #000 !important;
   padding: 0 0 10px !important;
   max-width: min(420px, calc(100vw - 24px)) !important;
-  font: 11px/1.4 var(--vx-ui-font) !important;
+  font: 11px/1.4 Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  font-family: Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
 }
 
-/* XP-style title strip */
+/* Kill site dark/pixel skins on report + generic dialogs */
+html.vortex07-active .vortex07-xp-report-dialog,
+html.vortex07-active .vortex07-xp-report-dialog *,
+html.vortex07-active .modal.v07-xp-dialog,
+html.vortex07-active .modal.v07-xp-dialog * {
+  font-family: Tahoma, "MS Sans Serif", Verdana, sans-serif !important;
+  letter-spacing: normal !important;
+  image-rendering: auto !important;
+}
+
+html.vortex07-active .vortex07-xp-report-dialog {
+  background: #ece9d8 !important;
+  color: #000 !important;
+}
+
+/* XP Luna title strip */
 html.vortex07-active .modal-title,
-html.vortex07-active #Body .modal-title {
+html.vortex07-active #Body .modal-title,
+html.vortex07-active .modal-title.v07-xp-titlebar {
   display: block !important;
   margin: 0 0 10px !important;
-  padding: 5px 28px 5px 8px !important;
-  font: bold 12px/1.3 var(--vx-ui-font) !important;
+  padding: 4px 28px 4px 8px !important;
+  font: bold 11px/1.3 Tahoma, "MS Sans Serif", sans-serif !important;
   color: #fff !important;
   -webkit-text-fill-color: #fff !important;
-  background: linear-gradient(180deg, #0a246a 0%, #3a6ea5 45%, #0a246a 100%) !important;
+  background: linear-gradient(180deg, var(--vx-luna-title-a) 0%, var(--vx-luna-title-b) 52%, var(--vx-luna-title-c) 100%) !important;
   border: none !important;
-  border-bottom: 1px solid #003c74 !important;
-  border-radius: 0 !important;
-  text-shadow: none !important;
+  border-bottom: none !important;
+  border-radius: 6px 6px 0 0 !important;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+html.vortex07-active .modal-overlay.vortex07-xp-popup-overlay,
+html.vortex07-active .vortex07-xp-popup-overlay {
+  background: rgba(80, 80, 90, 0.45) !important;
+  backdrop-filter: none !important;
 }
 
 html.vortex07-active .modal-close,
@@ -2618,6 +4345,7 @@ html.vortex07-active #Body .profile-header {
   background: transparent !important;
   border: none !important;
   position: relative !important;
+  overflow: visible !important;
 }
 
 html.vortex07-active #Body .profile-avatar-wrap,
@@ -2656,7 +4384,7 @@ html.vortex07-active #Body .profile-avatar {
   border-radius: 0 !important;
 }
 
-/* Status dots — pinned bottom-right of the avatar wrap (site uses bottom/right;
+/* Status dots â€” pinned bottom-right of the avatar wrap (site uses bottom/right;
    enlarging the wrap without matching height made the computed top/left look centered) */
 html.vortex07-active #Body .status-dot,
 html.vortex07-active #Body .profile-avatar-wrap .status-dot,
@@ -2709,6 +4437,10 @@ html.vortex07-active #Body .profile-header-body {
 }
 
 html.vortex07-active #Body .profile-username {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0 !important;
   font: bold 16px/1.25 var(--vx-ui-font) !important;
   color: var(--vx-text) !important;
   margin: 0 0 8px !important;
@@ -2780,7 +4512,7 @@ html.vortex07-active #Body .profile-actions .badge:not(:empty) {
   font: bold 11px/1 var(--vx-ui-font) !important;
 }
 
-/* Friend-request count badge — stay hidden when empty (site uses display:none) */
+/* Friend-request count badge â€” stay hidden when empty (site uses display:none) */
 html.vortex07-active #Body .badge:empty,
 html.vortex07-active #Body #req-badge:empty {
   display: none !important;
@@ -2792,9 +4524,9 @@ html.vortex07-active #Body #req-badge:empty {
   overflow: hidden !important;
 }
 
-/* Native Vortex About — fully replaced by #vortex07-about-panel */
+/* Native Vortex About — hidden only after Vortex07 panel swaps in */
 html.vortex07-active #Body .bio-box.vortex07-site-bio-hidden,
-html.vortex07-active #Body .bio-box:not(#vortex07-about-panel) {
+html.vortex07-active #Body .bio-box[hidden] {
   display: none !important;
   visibility: hidden !important;
   height: 0 !important;
@@ -2806,6 +4538,7 @@ html.vortex07-active #Body .bio-box:not(#vortex07-about-panel) {
 }
 
 html.vortex07-active #Body .profile-info-panel,
+html.vortex07-active #Body .bio-box,
 html.vortex07-active #Body .vortex07-about-box,
 html.vortex07-active #Body #vortex07-about-panel {
   background: #fff !important;
@@ -2863,7 +4596,7 @@ html.vortex07-active #Body .vortex07-about-edit-btn,
 html.vortex07-active #Body .vortex07-about-save-btn,
 html.vortex07-active #Body .vortex07-about-cancel-btn {
   appearance: none !important;
-  border: 1px solid #003c74 !important;
+  border: 1px solid var(--vx-luna-border) !important;
   border-radius: 3px !important;
   background: linear-gradient(180deg, #fff 0%, #ece9d8 48%, #d4d0c8 100%) !important;
   color: #000 !important;
@@ -3004,7 +4737,7 @@ html.vortex07-active #Body .friend-avatar-wrap {
   overflow: visible !important;
 }
 
-/* Profile dark mode — only when toggle is on */
+/* Profile dark mode â€” only when toggle is on */
 html.vortex07-active.vortex07-dark #Body .profile-avatar-wrap {
   background: var(--vx-panel-bg) !important;
   border-color: var(--vx-border) !important;
@@ -3138,7 +4871,7 @@ html.vortex07-active #Body a:hover {
   color: var(--vx-link-hover) !important;
 }
 
-/* Clean 2007 titles — white, bold text, thin rule (no lavender banner fill) */
+/* Clean 2007 titles â€” white, bold text, thin rule (no lavender banner fill) */
 html.vortex07-active #Body .section-header {
   background: transparent !important;
   color: #000 !important;
@@ -3185,20 +4918,16 @@ html.vortex07-active #Body .btn-download-nav,
 html.vortex07-active #Body .btn-signout-sm,
 html.vortex07-active #Body .btn-secondary,
 html.vortex07-active #Body .body-type-btn,
-html.vortex07-active #Body button:not(.carousel-arrow):not(.carousel-prev):not(.carousel-next):not(.vortex07-catalog-cat):not(.vortex07-palette-swatch):not(.vortex07-body-part),
+html.vortex07-active #Body button:not(.carousel-arrow):not(.carousel-prev):not(.carousel-next):not(.vortex07-catalog-cat):not(.vortex07-palette-swatch):not(.vortex07-body-part):not(.vortex07-game-rating-btn):not(.vortex07-game-tab):not(.btn-play),
 html.vortex07-active .vortex07-nav-search button,
 html.vortex07-active .rbx-2007-btn {
-  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #e8e8e8 46%, #d0d0d0 100%) !important;
-  border: 1px solid #999 !important;
-  border-top-color: #fff !important;
-  border-left-color: #fff !important;
-  border-bottom-color: #666 !important;
-  border-right-color: #666 !important;
-  border-radius: 0 !important;
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, #ece9d8 46%, #d4d0c8 100%) !important;
+  border: 1px solid var(--vx-luna-border) !important;
+  border-radius: var(--vx-chip-r) !important;
   color: #000 !important;
   -webkit-text-fill-color: #000 !important;
-  font: bold 11px var(--vx-ui-font) !important;
-  box-shadow: none !important;
+  font: 11px/1.2 var(--vx-ui-font) !important;
+  box-shadow: inset 1px 1px 0 #fff !important;
   padding: 3px 10px !important;
   cursor: pointer !important;
 }
@@ -3206,26 +4935,25 @@ html.vortex07-active .rbx-2007-btn {
 html.vortex07-active #Body .btn:hover,
 html.vortex07-active #Body .btn-secondary:hover,
 html.vortex07-active #Body .body-type-btn:hover,
-html.vortex07-active #Body button:not(.carousel-arrow):not(:disabled):hover,
+html.vortex07-active #Body button:not(.carousel-arrow):not(.vortex07-game-rating-btn):not(.vortex07-game-tab):not(.btn-play):not(:disabled):hover,
 html.vortex07-active .vortex07-nav-search button:hover,
 html.vortex07-active .rbx-2007-btn:hover {
-  filter: brightness(1.03);
+  filter: none;
+  border-color: #ffc83c !important;
+  box-shadow: 0 0 0 1px #ffc83c, inset 1px 1px 0 #fff !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fff8e8 45%, #f0e6c8 46%, #e0d4b0 100%) !important;
 }
 
 html.vortex07-active #Body .btn-primary,
 html.vortex07-active #Body .modal-submit,
 html.vortex07-active #Body .btn-download,
 html.vortex07-active #Body .body-type-btn.active {
-  background: linear-gradient(180deg, #ffe566 0%, #f5cd2f 55%, #e0b820 100%) !important;
-  border: 1px solid #999 !important;
-  border-top-color: #fff6a8 !important;
-  border-left-color: #fff6a8 !important;
-  border-bottom-color: #9a7a10 !important;
-  border-right-color: #9a7a10 !important;
-  color: #1a1430 !important;
+  background: linear-gradient(180deg, #fffef0 0%, #fff6c0 45%, #f5cd2f 46%, #e0b820 100%) !important;
+  border: 1px solid #8a6a10 !important;
+  border-radius: 3px !important;
+  color: #000 !important;
   font: bold 11px var(--vx-ui-font) !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 html.vortex07-active #Body .carousel-arrow,
@@ -3286,27 +5014,24 @@ html.vortex07-active #Body .v07-friends-single .carousel-next {
   display: none !important;
 }
 
-/* Friends carousel: exactly 9 unique friends per page */
+/* Friends carousel: exactly 9 unique friends per page (index show/hide) */
 html.vortex07-active #Body .friends-row.vortex07-friends-row-paged,
 html.vortex07-active #Body .friends-grid.vortex07-friends-row-paged {
-  display: flex !important;
-  flex-wrap: nowrap !important;
+  display: block !important;
   gap: 0 !important;
-  overflow-x: hidden !important;
-  overflow-y: hidden !important;
-  scroll-behavior: auto !important;
+  overflow: hidden !important;
   width: 100% !important;
   max-width: 100% !important;
   min-height: 0 !important;
+  contain: layout style !important;
 }
 
 html.vortex07-active #Body .vortex07-friends-row-paged > .v07-friends-page {
-  flex: 0 0 100% !important;
+  display: none !important;
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
-  /* Fixed 9-slot track — short pages keep an empty 9th slot, no stretch */
-  display: grid !important;
+  /* Fixed 9-slot track — short pages keep empty trailing slots */
   grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
   gap: 4px !important;
   align-items: start !important;
@@ -3314,6 +5039,26 @@ html.vortex07-active #Body .vortex07-friends-row-paged > .v07-friends-page {
   min-width: 0 !important;
   min-height: 0 !important;
   padding: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-friends-row-paged > .v07-friends-page.is-active {
+  display: grid !important;
+  animation: v07FriendsPageIn 140ms ease-out;
+}
+
+@keyframes v07FriendsPageIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.vortex07-active #Body .vortex07-friends-row-paged > .v07-friends-page.is-active {
+    animation: none;
+  }
 }
 
 html.vortex07-active #Body .vortex07-friends-row-paged > .v07-friends-page .friend-card,
@@ -3463,18 +5208,7 @@ html.vortex07-active #Body .error-msg {
   color: #600 !important;
 }
 
-html.vortex07-active #Body .profile-badge-icon:not(.vortex07-retro-badge-wrap),
-html.vortex07-active #Body .staff-badge-icon,
-html.vortex07-active #Body .moderator-badge-icon,
-html.vortex07-active #Body .boost-badge-icon {
-  display: inline-block !important;
-  width: 16px !important;
-  height: 16px !important;
-  margin: 0 3px 0 0 !important;
-  vertical-align: -2px !important;
-  border-radius: 0 !important;
-  object-fit: contain !important;
-}
+/* Native badge icon sizing covered in badge block below */
 
 html.vortex07-active #Body .profile-last-seen,
 html.vortex07-active #Body .profile-meta {
@@ -3484,6 +5218,9 @@ html.vortex07-active #Body .profile-meta {
 }
 
 html.vortex07-active #Body .profile-username {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
   font: bold 15px/1.25 var(--vx-font) !important;
 }
 
@@ -3612,168 +5349,237 @@ html.vortex07-active.vortex07-dark #Body [class*="skel-"] {
   background: var(--vx-header-bg) !important;
 }
 
-/* ---- Temp custom assets (Pillow-generated; replace anytime) ---- */
+/* ---- Profile / name badges (Frutiger Aero role row) ---- */
 
-html.vortex07-active #Body .staff-badge-icon,
-html.vortex07-active #Body .moderator-badge-icon,
-html.vortex07-active #Body .boost-badge-icon,
-html.vortex07-active #Body .profile-badge-icon:not(.vortex07-retro-badge-wrap) {
-  display: inline-block !important;
-  width: 16px !important;
-  height: 16px !important;
-  margin: 0 3px 0 0 !important;
-  vertical-align: -3px !important;
-  background-repeat: no-repeat !important;
-  background-position: center !important;
-  background-size: contain !important;
+/* Hide leftover economy badges (feature removed) */
+html.vortex07-active #Body .vortex07-eco-badge-wrap,
+html.vortex07-active #Body .vortex07-eco-badge,
+html.vortex07-active #Body .vortex07-badge-more,
+html.vortex07-active .vortex07-all-badges-modal {
+  display: none !important;
+}
+
+
+
+html.vortex07-active #Body .profile-badges > :not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .vortex07-inline-badges > :not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .profile-username > .staff-badge-icon,
+html.vortex07-active #Body .profile-username > .moderator-badge-icon,
+html.vortex07-active #Body .profile-username > .boost-badge-icon,
+html.vortex07-active #Body .profile-username > svg.boost-badge-icon,
+html.vortex07-active #Body .profile-username > i.fa-shield-halved,
+html.vortex07-active #Body .profile-username > i.fa-gavel {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
   border: none !important;
-  border-radius: 0 !important;
-  font-size: 0 !important;
-  color: transparent !important;
   overflow: hidden !important;
-  image-rendering: -moz-crisp-edges !important;
-  image-rendering: crisp-edges !important;
-  image-rendering: pixelated !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
-html.vortex07-active #Body .staff-badge-icon,
-html.vortex07-active #Body .profile-badges .fa-shield-halved,
-html.vortex07-active #Body i.fa-shield-halved {
-  background-image: var(--v07-badge-staff) !important;
-  width: 16px !important;
-  height: 16px !important;
-  display: inline-block !important;
-}
-
-html.vortex07-active #Body .moderator-badge-icon,
-html.vortex07-active #Body .profile-badges .fa-gavel,
-html.vortex07-active #Body i.fa-gavel {
-  background-image: var(--v07-badge-mod) !important;
-  width: 16px !important;
-  height: 16px !important;
-  display: inline-block !important;
-}
-
-html.vortex07-active #Body .boost-badge-icon {
-  background-image: var(--v07-badge-boost) !important;
+html.vortex07-active #Body .profile-badges,
+html.vortex07-active #Body .profile-username .profile-badges,
+html.vortex07-active #Body .vortex07-inline-badges,
+html.vortex07-active #Body .vortex07-badge-row {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: max-content !important;
+  gap: 2px !important;
+  margin: 0 0 0 5px !important;
+  padding: 0 !important;
+  line-height: 0 !important;
+  vertical-align: middle !important;
 }
 
 html.vortex07-active #Body .vortex07-retro-badge-wrap {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex-shrink: 0 !important;
-  width: 20px !important;
-  height: 20px !important;
-  margin: 0 3px 0 0 !important;
+  box-sizing: border-box !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
   padding: 0 !important;
-  vertical-align: -4px !important;
   border: none !important;
   background: transparent !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  overflow: visible !important;
+  overflow: hidden !important;
   line-height: 0 !important;
-  font-size: 0 !important;
+  vertical-align: middle !important;
+}
+
+html.vortex07-active #Body .vortex07-badge-row--default .vortex07-retro-badge-wrap {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  max-width: 16px !important;
+  min-height: 16px !important;
+  max-height: 16px !important;
+}
+
+html.vortex07-active #Body .vortex07-badge-row--profile .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .profile-username .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .profile-badges .vortex07-retro-badge-wrap {
+  width: 18px !important;
+  height: 18px !important;
+  min-width: 18px !important;
+  max-width: 18px !important;
+  min-height: 18px !important;
+  max-height: 18px !important;
+}
+
+html.vortex07-active #Body .vortex07-badge-row--friend .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .friend-name .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .user-card-name .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .vortex07-inline-badges .vortex07-retro-badge-wrap {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  min-height: 14px !important;
+  max-height: 14px !important;
 }
 
 html.vortex07-active #Body .vortex07-retro-badge-img {
   display: block !important;
   width: 100% !important;
   height: 100% !important;
-  max-width: none !important;
-  max-height: none !important;
-  object-fit: fill !important;
-  object-position: center !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
   border: none !important;
-  background: transparent !important;
-  image-rendering: -moz-crisp-edges !important;
-  image-rendering: crisp-edges !important;
+  object-fit: contain !important;
+}
+
+/* Glossy Frutiger Aero role badges — smooth downscale */
+html.vortex07-active #Body .vortex07-retro-badge-img {
+  image-rendering: auto !important;
+}
+
+
+/* Brief native fallback before JS swap */
+html.vortex07-active #Body .staff-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .moderator-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .boost-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .content-creator-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body .profile-badge-icon:not(.vortex07-retro-badge-wrap) {
+  display: inline-block !important;
+  width: 16px !important;
+  height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  margin: 0 1px 0 0 !important;
+  vertical-align: -2px !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+  border: none !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+  font-size: 0 !important;
+  color: transparent !important;
   image-rendering: pixelated !important;
-  -ms-interpolation-mode: nearest-neighbor !important;
 }
 
-html.vortex07-active #Body .profile-username .vortex07-retro-badge-wrap,
-html.vortex07-active #Body .profile-username .profile-badges .vortex07-retro-badge-wrap,
-html.vortex07-active #Body .profile-badges .vortex07-retro-badge-wrap {
-  width: 32px !important;
-  height: 32px !important;
-  margin: 0 5px 0 0 !important;
-  vertical-align: -7px !important;
+html.vortex07-active #Body .staff-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body i.fa-shield-halved {
+  background-image: var(--v07-badge-staff) !important;
 }
 
-html.vortex07-active #Body .friend-name .vortex07-retro-badge-wrap,
-html.vortex07-active #Body .user-card-name .vortex07-retro-badge-wrap,
-html.vortex07-active #Body .vortex07-inline-badges .vortex07-retro-badge-wrap {
-  width: 18px !important;
-  height: 18px !important;
-  margin: 0 2px 0 0 !important;
-  vertical-align: -3px !important;
+html.vortex07-active #Body .moderator-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body i.fa-gavel {
+  background-image: var(--v07-badge-mod) !important;
 }
 
-html.vortex07-active #Body .profile-badges {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  margin-left: 4px !important;
-  vertical-align: middle !important;
+html.vortex07-active #Body .boost-badge-icon:not(.vortex07-retro-badge-wrap) {
+  background-image: var(--v07-badge-boost) !important;
 }
 
-html.vortex07-active #Body .friend-name .vortex07-inline-badges,
-html.vortex07-active #Body .user-card-name .vortex07-inline-badges {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 2px !important;
-  margin-left: 3px !important;
-  vertical-align: middle !important;
+html.vortex07-active #Body .content-creator-badge-icon:not(.vortex07-retro-badge-wrap),
+html.vortex07-active #Body i.fa-video.profile-badge-icon {
+  background-image: var(--v07-badge-creator) !important;
 }
 
-html.vortex07-active #Body .staff-badge-icon *,
-html.vortex07-active #Body .moderator-badge-icon *,
+html.vortex07-active #Body .staff-badge-icon:not(.vortex07-retro-badge-wrap) *,
+html.vortex07-active #Body .moderator-badge-icon:not(.vortex07-retro-badge-wrap) *,
+html.vortex07-active #Body .content-creator-badge-icon:not(.vortex07-retro-badge-wrap) *,
 html.vortex07-active #Body i.fa-shield-halved::before,
-html.vortex07-active #Body i.fa-gavel::before {
+html.vortex07-active #Body i.fa-gavel::before,
+html.vortex07-active #Body i.fa-video::before {
   display: none !important;
   content: none !important;
 }
 
-/* Don't blank SVG boost paths — wait for JS replace. Until then keep native gem visible. */
-html.vortex07-active #Body svg.boost-badge-icon {
-  width: 16px !important;
-  height: 16px !important;
-  overflow: visible !important;
-  vertical-align: -3px !important;
-  image-rendering: pixelated !important;
-}
 
-
-/* Placeholders behind empty/broken media */
-html.vortex07-active #Body .friend-avatar,
-html.vortex07-active #Body .profile-avatar,
-html.vortex07-active #Body .user-card-avatar,
-html.vortex07-active #Body .navbar-avatar img {
+/*
+ * Placeholders: stress mode (CDN failing / site near-down) OR a single broken image.
+ * Normal loads show nothing until the real bitmap paints — no flashy ph on every refresh.
+ */
+html.vortex07-active.vortex07-ph-stress #Body .friend-avatar:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .profile-avatar:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .user-card-avatar:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .navbar-avatar img:not(.vortex07-img-ready),
+html.vortex07-active #Body .friend-avatar.vortex07-img-broken,
+html.vortex07-active #Body .profile-avatar.vortex07-img-broken,
+html.vortex07-active #Body .user-card-avatar.vortex07-img-broken,
+html.vortex07-active #Body .navbar-avatar img.vortex07-img-broken {
   background-image: var(--v07-ph-avatar) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
 
-html.vortex07-active #Body .game-card-thumb,
-html.vortex07-active #Body .game-card > img,
-html.vortex07-active #Body .game-banner img {
+html.vortex07-active.vortex07-ph-stress #Body .game-card-thumb:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .game-card > img:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .game-banner img:not(.vortex07-img-ready),
+html.vortex07-active #Body .game-card-thumb.vortex07-img-broken,
+html.vortex07-active #Body .game-card > img.vortex07-img-broken,
+html.vortex07-active #Body .game-banner img.vortex07-img-broken {
   background-image: var(--v07-ph-game) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
 }
 
-html.vortex07-active #Body .market-card img,
-html.vortex07-active #Body .face-card img,
-html.vortex07-active #Body .item-image-wrap,
-html.vortex07-active #Body .item-image-wrap img {
+html.vortex07-active.vortex07-ph-stress #Body .market-card img:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .face-card img:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .item-image-wrap:not(.vortex07-img-ready),
+html.vortex07-active.vortex07-ph-stress #Body .item-image-wrap img:not(.vortex07-img-ready),
+html.vortex07-active #Body .market-card img.vortex07-img-broken,
+html.vortex07-active #Body .face-card img.vortex07-img-broken,
+html.vortex07-active #Body .item-image-wrap.vortex07-img-broken,
+html.vortex07-active #Body .item-image-wrap img.vortex07-img-broken {
   background-image: var(--v07-ph-item) !important;
   background-size: cover !important;
   background-position: center !important;
   background-repeat: no-repeat !important;
+}
+
+html.vortex07-active.vortex07-ph-stress #Body .vortex07-forum-avatar:not(.vortex07-img-ready),
+html.vortex07-active #Body .vortex07-forum-avatar.vortex07-img-broken {
+  background-image: var(--v07-ph-avatar) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Real image painted — drop placeholder (faces stay on plain white) */
+html.vortex07-active #Body .vortex07-img-ready,
+html.vortex07-active #Body img.vortex07-img-ready,
+html.vortex07-active #Body .item-image-wrap.vortex07-img-ready,
+html.vortex07-active #Body .item-image-wrap.vortex07-img-ready img {
+  background-image: none !important;
+}
+
+html.vortex07-active #Body .market-card img.vortex07-img-ready,
+html.vortex07-active #Body .face-card img.vortex07-img-ready,
+html.vortex07-active #Body .item-image-wrap.vortex07-img-ready,
+html.vortex07-active #Body .item-image-wrap.vortex07-img-ready img {
+  background-color: #fff !important;
 }
 
 /* Download OS icons */
@@ -3806,7 +5612,7 @@ html.vortex07-active #Body .dl-card:nth-child(3) .dl-card-header::before {
   background-image: var(--v07-dl-linux) !important;
 }
 
-/* Game / home stat icons — OG pixel glyphs */
+/* Game / home stat icons â€” OG pixel glyphs */
 html.vortex07-active #Body .game-stat:first-child .game-stat-value::before,
 html.vortex07-active #Body .game-card-stat::before {
   content: "" !important;
@@ -3893,7 +5699,7 @@ html.vortex07-active #Body .catalog-section-title[data-cat="gear"]::before {
   background-image: var(--v07-cat-gear) !important;
 }
 
-/* Dark mode — catalog colors / category strip */
+/* Dark mode â€” catalog colors / category strip */
 html.vortex07-active.vortex07-dark #Body .body-colors-section {
   background: linear-gradient(180deg, #3a3458 0%, #2a2444 100%) !important;
   border-color: var(--vx-border) !important;
@@ -4017,55 +5823,48 @@ html.vortex07-active.vortex07-dark #Body .vortex07-body-advanced-row {
 }
 
 /* --------------------------------------------------------- */
-/* Profile reputation (local likes)                            */
+/* Profile reputation — action-row Rep button                  */
 /* --------------------------------------------------------- */
 
-html.vortex07-active .vortex07-rep-inline-widget {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  vertical-align: middle;
-}
-
-html.vortex07-active #Body .profile-stats .vortex07-rep-inline-widget {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  margin: 0 !important;
-}
-
-html.vortex07-active #Body .profile-stats .vortex07-profile-stat-sep {
-  color: #999 !important;
-  font: bold 11px/1 Verdana, Tahoma, Arial, sans-serif !important;
-  user-select: none !important;
-  margin: 0 2px 0 0 !important;
-}
-
-html.vortex07-active .vortex07-rep-thumb-btn {
+html.vortex07-active #Body .profile-actions .vortex07-rep-action-btn {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 2px 6px !important;
-  line-height: 1 !important;
-  min-width: 0 !important;
+  gap: 4px !important;
+  order: 9999 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-width: 42px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
 }
 
-html.vortex07-active #Body .profile-stats .vortex07-rep-thumb-btn {
-  padding: 1px 5px !important;
-  min-width: 0 !important;
+html.vortex07-active #Body .vortex07-rep-action-btn .vortex07-rep-label {
+  display: none !important;
 }
 
-html.vortex07-active .vortex07-rep-thumb-btn:disabled {
-  opacity: 0.5;
+html.vortex07-active #Body .vortex07-rep-action-btn .vortex07-rep-count {
+  font: bold 11px/1 var(--vx-ui-font) !important;
+  color: #006699 !important;
+  min-width: 0.9em !important;
+}
+
+html.vortex07-active #Body .vortex07-rep-action-btn:disabled {
+  opacity: 0.65 !important;
   cursor: default !important;
 }
 
-html.vortex07-active .vortex07-rep-inline-count,
-html.vortex07-active #Body .profile-stats .vortex07-rep-inline-count {
-  font: bold 11px / 1 Tahoma, Verdana, Arial, sans-serif !important;
-  color: #006699 !important;
-  white-space: nowrap !important;
-  user-select: none !important;
+html.vortex07-active #Body .vortex07-rep-action-btn.is-on {
+  background: linear-gradient(180deg, #e8f0ff 0%, #e8f0ff 45%, #c8d8f0 46%, #b0c4e0 100%) !important;
+  border-color: #6a8ab8 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #4a6a98 !important;
+  border-right-color: #4a6a98 !important;
+}
+
+html.vortex07-active #Body .vortex07-rep-action-btn.is-on .vortex07-rep-count {
+  color: #113388 !important;
 }
 
 html.vortex07-active .vortex07-rep-svg {
@@ -4084,35 +5883,31 @@ html.vortex07-active .vortex07-rep-svg-stroke {
   stroke-linejoin: round;
 }
 
-html.vortex07-active .vortex07-rep-thumb-btn.is-on .vortex07-rep-svg-fill {
+html.vortex07-active #Body .vortex07-rep-action-btn.is-on .vortex07-rep-svg-fill {
   fill: var(--vx-link);
 }
 
-html.vortex07-active .vortex07-rep-thumb-btn.is-on .vortex07-rep-svg-stroke {
+html.vortex07-active #Body .vortex07-rep-action-btn.is-on .vortex07-rep-svg-stroke {
   stroke: #113388;
 }
 
-html.vortex07-active.vortex07-dark #Body .profile-stats .vortex07-profile-stat-sep {
-  color: #6a6088 !important;
-}
-
-html.vortex07-active.vortex07-dark #Body .profile-stats .vortex07-rep-inline-count {
+html.vortex07-active.vortex07-dark #Body .vortex07-rep-action-btn .vortex07-rep-count {
   color: #8ab4e8 !important;
 }
 
-html.vortex07-active.vortex07-dark #Body .profile-stats .vortex07-rep-svg-stroke {
-  stroke: #8ab4e8;
+html.vortex07-active.vortex07-dark #Body .vortex07-rep-action-btn.is-on {
+  background: linear-gradient(180deg, #3a3058 0%, #3a3058 45%, #2a2444 46%, #221c38 100%) !important;
 }
 
-html.vortex07-active.vortex07-dark #Body .profile-stats .vortex07-rep-thumb-btn.is-on .vortex07-rep-svg-fill {
+html.vortex07-active.vortex07-dark #Body .vortex07-rep-action-btn.is-on .vortex07-rep-svg-fill {
   fill: #8ab4e8;
 }
 
-html.vortex07-active.vortex07-dark #Body .profile-stats .vortex07-rep-thumb-btn.is-on .vortex07-rep-svg-stroke {
-  stroke: #a8c8f0;
+html.vortex07-active.vortex07-dark #Body .vortex07-rep-action-btn.is-on .vortex07-rep-svg-stroke {
+  stroke: #8ab4e8;
 }
 
-/* Friends vs Add Friend — lock same box on cards + profile (wins over .btn padding) */
+/* Friends vs Add Friend â€” lock same box on cards + profile (wins over .btn padding) */
 html.vortex07-active #Body .user-card-actions > .btn,
 html.vortex07-active #Body .user-card-actions > button,
 html.vortex07-active #Body .user-card-actions > span,
@@ -4146,3 +5941,1941 @@ html.vortex07-active #Body .profile-actions .badge:not(:empty) {
   line-height: 22px !important;
 }
 
+
+/* ===== Forum (Vortex07) — classic 2007 Roblox board ===== */
+html.vortex07-active #Body .vortex07-forum {
+  padding: 6px 4px 16px !important;
+  font: 11px/1.35 Verdana, Tahoma, Arial, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-title-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 8px 12px !important;
+  margin: 0 0 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-title {
+  margin: 0 !important;
+  font: bold 16px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-count {
+  font: 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-crumbs {
+  margin: 0 0 8px !important;
+  color: #333 !important;
+  font: 10px/1.35 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-crumbs a {
+  color: #0000cc !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-crumbs a:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-status {
+  margin: 0 0 6px !important;
+  min-height: 0 !important;
+  color: #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-status:empty {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-status.is-error {
+  display: block !important;
+  color: #a00 !important;
+  font-weight: 700 !important;
+  min-height: 1.2em !important;
+}
+
+/* Forum groups — plain text links like classic Roblox */
+html.vortex07-active #Body .vortex07-forum-cats {
+  display: block !important;
+  margin: 0 0 8px !important;
+  padding: 4px 6px !important;
+  border: 1px solid #a0a0a0 !important;
+  background: #f0f0f0 !important;
+  font: 10px/1.4 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-cats-label {
+  font-weight: 700 !important;
+  color: #333 !important;
+  margin-right: 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-cat-sep {
+  color: #888 !important;
+  font-weight: 400 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-cat {
+  display: inline !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  color: #0000cc !important;
+  text-decoration: none !important;
+  font: bold 10px/1.4 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-cat:hover {
+  text-decoration: underline !important;
+  background: none !important;
+  border: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-cat.is-active {
+  color: #000 !important;
+  text-decoration: none !important;
+  font-weight: 700 !important;
+  cursor: default !important;
+  background: none !important;
+  border: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-toolbar {
+  margin: 0 0 6px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-pager {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 6px 0 0 !important;
+  padding: 4px 0 !important;
+  border: none !important;
+  background: transparent !important;
+  font: 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #333 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-pager .vortex07-forum-page-info {
+  font: 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #333 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-pager button:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-compose {
+  margin: 0 0 10px !important;
+  padding: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-compose-banner,
+html.vortex07-active #Body .vortex07-forum-thread-banner,
+html.vortex07-active #Body .vortex07-forum-reply-banner {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  background: #6e6e6e !important;
+  color: #fff !important;
+  font: bold 11px/1.25 Verdana, Tahoma, sans-serif !important;
+  border-bottom: 1px solid #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-thread-banner {
+  margin: 0 0 6px !important;
+  border: 1px solid #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-compose label {
+  display: block !important;
+  margin: 0 !important;
+  padding: 6px 8px 0 !important;
+  font-weight: 700 !important;
+  font: bold 11px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-title-input,
+html.vortex07-active #Body .vortex07-forum-body-input {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 4px 0 0 !important;
+  padding: 3px 5px !important;
+  border: 1px solid #7f9db9 !important;
+  background: #fff !important;
+  font: 11px/1.35 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-compose .vortex07-forum-compose-actions {
+  padding: 8px !important;
+  margin: 0 !important;
+  background: #f5f5f5 !important;
+  border-top: 1px solid #ddd !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-compose-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin-top: 6px !important;
+}
+
+/* Thread list — ShowForumGroup style */
+html.vortex07-active #Body .vortex07-forum-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table th,
+html.vortex07-active #Body .vortex07-forum-table th.col-topic,
+html.vortex07-active #Body .vortex07-forum-table th.col-author,
+html.vortex07-active #Body .vortex07-forum-table th.col-replies,
+html.vortex07-active #Body .vortex07-forum-table th.col-updated {
+  background: #6e6e6e !important;
+  color: #fff !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-align: left !important;
+  padding: 4px 6px !important;
+  border: none !important;
+  border-right: 1px solid #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table th.col-replies {
+  text-align: center !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table th:last-child {
+  border-right: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table td {
+  padding: 3px 6px !important;
+  border-bottom: 1px solid #ddd !important;
+  border-right: 1px solid #eee !important;
+  vertical-align: middle !important;
+  background: #fff !important;
+  font: 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table tr:nth-child(even) td {
+  background: #f5f5f5 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table tr.vortex07-forum-thread-row:hover td {
+  background: #e8e8e8 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table .col-topic {
+  width: auto !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-topic-link {
+  display: inline !important;
+  margin: 0 !important;
+  color: #0000cc !important;
+  font: bold 9px/1.3 Verdana, Tahoma, sans-serif !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-topic-link:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table td.col-author {
+  width: 140px !important;
+  max-width: 160px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  font: bold 9px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table td.col-updated {
+  width: 148px !important;
+  max-width: 160px !important;
+  white-space: nowrap !important;
+  font: bold 9px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table .col-author a {
+  display: inline-block !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  vertical-align: middle !important;
+  font: bold 9px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table td.col-replies {
+  width: 52px !important;
+  text-align: center !important;
+  font: bold 9px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table td.col-replies.has-replies {
+  font-weight: 700 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table a {
+  color: #0000cc !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table a:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-empty {
+  color: #666 !important;
+  font-style: italic !important;
+  padding: 12px 6px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-list-author {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-list-author a {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+/* ~2013 forum list: tiny av next to author */
+html.vortex07-active #Body .vortex07-forum-list-avatar {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  object-fit: cover !important;
+  border: 1px solid #999 !important;
+  background: #ddd !important;
+  display: block !important;
+}
+
+/* ShowPost — author rail + post body */
+html.vortex07-active #Body .vortex07-forum-posts {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 0 10px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post,
+html.vortex07-active #Body .vortex07-forum-reply-card {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  margin: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-rail {
+  flex: 0 0 72px !important;
+  width: 72px !important;
+  max-width: 72px !important;
+  box-sizing: border-box !important;
+  padding: 5px 4px !important;
+  background: #eee !important;
+  border-right: 1px solid #bbb !important;
+  text-align: center !important;
+  overflow: hidden !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-avatar-link {
+  display: inline-block !important;
+  margin: 0 0 3px !important;
+  border: 1px solid #777 !important;
+  background: #ddd !important;
+  line-height: 0 !important;
+}
+
+/* Thread posts: ~2× list thumbs (24 → 48) */
+html.vortex07-active #Body .vortex07-forum-avatar {
+  display: block !important;
+  width: 48px !important;
+  height: 48px !important;
+  object-fit: cover !important;
+  background-color: #ccc !important;
+}
+
+html.vortex07-active #Body img.vortex07-forum-list-avatar.vortex07-forum-avatar {
+  flex: 0 0 24px !important;
+  width: 24px !important;
+  height: 24px !important;
+  border: 1px solid #999 !important;
+  background: #ddd !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-line {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 2px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  line-height: 1.2 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-name-row {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-name-row .vortex07-inline-badges,
+html.vortex07-active #Body .vortex07-forum-author-line .vortex07-inline-badges,
+html.vortex07-active #Body .vortex07-forum-author-rail .vortex07-inline-badges {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex: 0 0 auto !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-name-row .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .vortex07-forum-author-line .vortex07-retro-badge-wrap,
+html.vortex07-active #Body .vortex07-forum-author-rail .vortex07-retro-badge-wrap {
+  flex: 0 0 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  max-width: 14px !important;
+  min-height: 14px !important;
+  max-height: 14px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author {
+  display: inline-block !important;
+  max-width: 64px !important;
+  color: #0000cc !important;
+  font: bold 9px/1.2 Verdana, Tahoma, sans-serif !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-author-id {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-self: stretch !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-head {
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  padding: 2px 6px !important;
+  border-bottom: 1px solid #ddd !important;
+  background: #f5f5f5 !important;
+  font: 8px/1.25 Verdana, Tahoma, sans-serif !important;
+  color: #444 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-when {
+  font-weight: 400 !important;
+  color: #444 !important;
+  font-size: 8px !important;
+  line-height: 1.25 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-body {
+  flex: 1 1 auto !important;
+  margin: 0 !important;
+  padding: 5px 7px !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  font-family: Verdana, Tahoma, sans-serif !important;
+  font-size: 9px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-footer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex: 0 0 auto !important;
+  margin: 0 !important;
+  margin-top: auto !important;
+  padding: 4px 8px !important;
+  border-top: 1px solid #ddd !important;
+  background: #f7f7f7 !important;
+  font: 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #555 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-edited {
+  flex: 0 0 auto !important;
+  color: #888 !important;
+  font-style: italic !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-post-actions {
+  margin-left: auto !important;
+  display: inline-flex !important;
+  flex: 0 0 auto !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-edit-post-btn,
+html.vortex07-active #Body .vortex07-forum-delete-post-btn,
+html.vortex07-active #Body .vortex07-forum-delete-thread-btn {
+  height: 20px !important;
+  padding: 0 8px !important;
+  border: 1px solid #999 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #666 !important;
+  border-right-color: #666 !important;
+  font: bold 11px/18px Tahoma, Verdana, sans-serif !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  box-sizing: border-box !important;
+  background: #e8e8e8 !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-edit-post-btn {
+  background: #e8e8e8 !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-delete-post-btn,
+html.vortex07-active #Body .vortex07-forum-delete-thread-btn {
+  background: #f0e0e0 !important;
+  color: #800 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-delete-thread-btn {
+  margin-left: 8px !important;
+  vertical-align: middle !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-table .vortex07-forum-delete-thread-btn {
+  display: block !important;
+  margin: 4px 0 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-edit-panel {
+  padding: 6px 8px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-edit-title-label {
+  display: block !important;
+  margin: 0 0 6px !important;
+  font: bold 11px/1.3 Tahoma, Verdana, sans-serif !important;
+  color: #333 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-edit-title,
+html.vortex07-active #Body .vortex07-forum-edit-body {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 0 6px !important;
+  padding: 3px 5px !important;
+  border: 1px solid #7f9db9 !important;
+  font: 11px/1.35 Verdana, Tahoma, sans-serif !important;
+  resize: vertical !important;
+}
+
+/* Reply composer */
+html.vortex07-active #Body .vortex07-forum-reply {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-replying-to {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-card {
+  margin: 0 !important;
+  border: none !important;
+  border-top: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-input {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 5px 7px !important;
+  border: none !important;
+  border-bottom: 1px solid #ddd !important;
+  background: #fff !important;
+  font: 9px/1.35 Verdana, Tahoma, sans-serif !important;
+  resize: vertical !important;
+  min-height: 96px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-card .vortex07-forum-post-main {
+  justify-content: flex-start !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-card .vortex07-forum-compose-actions {
+  margin-top: auto !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply .vortex07-forum-compose-actions {
+  padding: 6px 10px 8px !important;
+  background: #f5f5f5 !important;
+  margin-top: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-primary {
+  background: #e8e8e8 !important;
+  border: 1px solid #999 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #666 !important;
+  border-right-color: #666 !important;
+  color: #000 !important;
+  font: bold 11px Tahoma, Verdana, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-locked {
+  border: 1px solid #999 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-locked .vortex07-forum-reply-login {
+  margin: 0 !important;
+  padding: 12px 10px !important;
+  background: #f5f5f5 !important;
+  color: #444 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-reply-login a {
+  color: #0000cc !important;
+  font-weight: 700 !important;
+}
+
+/* Tombstones + mod panel */
+html.vortex07-active #Body .vortex07-forum-post-body.is-deleted,
+html.vortex07-active #Body .vortex07-forum-topic-link.is-deleted,
+html.vortex07-active #Body .vortex07-forum-thread-banner.is-deleted,
+html.vortex07-active #Body .vortex07-forum-empty.is-deleted {
+  color: #666 !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod {
+  margin: 0 !important;
+  border: 1px solid #999 !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-banner {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  background: #6e6e6e !important;
+  color: #fff !important;
+  font: bold 11px/1.25 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-help {
+  margin: 0 !important;
+  padding: 8px !important;
+  font: 10px/1.35 Verdana, Tahoma, sans-serif !important;
+  color: #444 !important;
+  background: #f5f5f5 !important;
+  border-bottom: 1px solid #ddd !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-tools {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr auto !important;
+  gap: 8px !important;
+  align-items: end !important;
+  padding: 8px !important;
+  border-bottom: 1px solid #ddd !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-tools label {
+  display: block !important;
+  font: bold 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-hint {
+  font-weight: 400 !important;
+  color: #666 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-tools input {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 3px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #7f9db9 !important;
+  padding: 3px 5px !important;
+  font: 11px Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-status {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  font: 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #444 !important;
+  min-height: 1.2em !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-status.is-error {
+  color: #a00 !important;
+  font-weight: 700 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-heading {
+  margin: 0 !important;
+  padding: 6px 8px !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  border-bottom: 1px solid #ccc !important;
+  background: #f0f0f0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-recent {
+  padding: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 6px 8px !important;
+  border-bottom: 1px solid #eee !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-row-main {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-row-main a {
+  color: #0000cc !important;
+  font: bold 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-forum-mod-meta {
+  display: block !important;
+  margin-top: 2px !important;
+  color: #666 !important;
+  font: 9px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+@media (max-width: 720px) {
+  html.vortex07-active #Body .vortex07-forum-mod-tools {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-title,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post-body {
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-reply-card,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-reply,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-compose,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-table {
+  background: var(--vx-panel-bg) !important;
+  border-color: var(--vx-border) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-author-rail {
+  background: var(--vx-header-bg) !important;
+  border-right-color: var(--vx-border) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post-main,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-reply-input,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-table td {
+  background: var(--vx-panel-bg) !important;
+  color: var(--vx-text) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post-head,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post-footer,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-cats,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-reply .vortex07-forum-compose-actions,
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-compose .vortex07-forum-compose-actions {
+  background: var(--vx-header-bg) !important;
+  border-color: var(--vx-border-inner) !important;
+  color: var(--vx-text-muted) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-table tr:nth-child(even) td {
+  background: var(--vx-header-bg) !important;
+}
+
+html.vortex07-active.vortex07-dark #Body .vortex07-forum-post-edited {
+  color: #888 !important;
+}
+
+@media (max-width: 640px) {
+  html.vortex07-active #Body .vortex07-forum-post,
+  html.vortex07-active #Body .vortex07-forum-reply-card {
+    flex-direction: column !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-author-rail {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    border-right: none !important;
+    border-bottom: 1px solid #bbb !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    text-align: left !important;
+    padding: 5px 8px !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-avatar-link {
+    margin: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-avatar:not(.vortex07-forum-list-avatar) {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-author-line {
+    flex: 1 1 auto !important;
+    align-items: flex-start !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-author-name-row {
+    justify-content: flex-start !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-author {
+    max-width: 180px !important;
+    text-align: left !important;
+  }
+
+  html.vortex07-active #Body .vortex07-forum-table td.col-author,
+  html.vortex07-active #Body .vortex07-forum-table td.col-updated {
+    width: auto !important;
+    max-width: none !important;
+  }
+}
+
+/* ---- Inbox — 2007 Private Messages (email-style) ---- */
+html.vortex07-active.vortex07-inbox-page #vortex07-inbox-root,
+html.vortex07-active #Body .vortex07-inbox {
+  display: block !important;
+  margin: 0 !important;
+  padding: 6px 2px 16px !important;
+  font: 11px/1.35 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+  background: transparent !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-status {
+  margin: 0 0 6px !important;
+  color: #333 !important;
+  font: 11px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-status:empty {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-status.is-error {
+  color: #a00 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-empty {
+  padding: 20px 8px !important;
+  color: #666 !important;
+  text-align: left !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-heading {
+  margin: 0 0 10px !important;
+  font: bold 16px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  background: #fff !important;
+  border: 1px solid #a0a0a0 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table th {
+  padding: 4px 6px !important;
+  background: #6e6e6e !important;
+  color: #fff !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  text-align: left !important;
+  border: none !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table td {
+  padding: 4px 6px !important;
+  border-bottom: 1px solid #ddd !important;
+  border-right: 1px solid #eee !important;
+  vertical-align: middle !important;
+  background: #fff !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table tr:nth-child(even) td {
+  background: #f5f5f5 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-row {
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-row:hover td {
+  background: #e8e8e8 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-row.is-unread td {
+  font-weight: bold !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table .col-author {
+  width: 22% !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table .col-date {
+  width: 22% !important;
+  white-space: nowrap !important;
+  color: #333 !important;
+  font-weight: normal !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-table .col-subject {
+  color: #000 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-pager {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 8px 0 0 !important;
+  font: 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  color: #333 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-meta {
+  width: auto !important;
+  margin: 0 0 12px !important;
+  border-collapse: collapse !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-meta td {
+  padding: 2px 8px 2px 0 !important;
+  font: 11px/1.4 Verdana, Tahoma, sans-serif !important;
+  vertical-align: top !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-meta td.lbl {
+  width: 70px !important;
+  font-weight: bold !important;
+  color: #000 !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-meta a {
+  color: #0055b3 !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-meta a:hover {
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-body {
+  margin: 0 0 14px !important;
+  padding: 10px !important;
+  border: 1px solid #a0a0a0 !important;
+  background: #fff !important;
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+  font: 11px/1.45 Verdana, Tahoma, sans-serif !important;
+  min-height: 80px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-subject {
+  width: 100% !important;
+  max-width: 420px !important;
+  box-sizing: border-box !important;
+  padding: 2px 4px !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  font: 11px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-input {
+  display: block !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 0 10px !important;
+  padding: 4px 6px !important;
+  border: 1px solid #7f9db9 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  font: 11px/1.4 Verdana, Tahoma, sans-serif !important;
+  resize: vertical !important;
+  min-height: 160px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-actions a.rbx-2007-btn {
+  display: inline-block !important;
+  text-decoration: none !important;
+  line-height: normal !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-chars {
+  margin-left: auto !important;
+  color: #666 !important;
+  font: 10px/1 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-chars.is-warn {
+  color: #a60 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-profile-btn {
+  margin-left: 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-tabs {
+  display: flex !important;
+  gap: 0 !important;
+  margin: 0 0 8px !important;
+  border-bottom: 1px solid #999 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-tab {
+  display: inline-block !important;
+  padding: 4px 12px !important;
+  border: 1px solid #999 !important;
+  border-bottom: none !important;
+  margin-right: 2px !important;
+  background: #e8e8e8 !important;
+  color: #0000cc !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  text-decoration: none !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-tab.is-active {
+  background: #fff !important;
+  color: #000 !important;
+  position: relative !important;
+  top: 1px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-body.is-deleted,
+html.vortex07-active #Body .vortex07-inbox-table .col-subject.is-deleted,
+html.vortex07-active #Body .vortex07-inbox-meta .is-deleted,
+html.vortex07-active #Body .vortex07-inbox-log-body.is-deleted {
+  color: #666 !important;
+  font-style: italic !important;
+  font-weight: 700 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod,
+html.vortex07-active #Body .vortex07-forum-mod,
+html.vortex07-active #Body .vortex07-xp-panel {
+  border-top: 1px solid #fff !important;
+  border-left: 1px solid #fff !important;
+  border-right: 1px solid #404040 !important;
+  border-bottom: 1px solid #404040 !important;
+  background: #ece9d8 !important;
+  box-shadow: inset -1px -1px 0 #808080 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-banner,
+html.vortex07-active #Body .vortex07-forum-mod-banner {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  background: linear-gradient(180deg, var(--vx-luna-title-b) 0%, var(--vx-luna-title-c) 45%, var(--vx-luna-title-b) 100%) !important;
+  color: #fff !important;
+  font: bold 11px/1.25 Tahoma, Verdana, sans-serif !important;
+  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-tools {
+  display: grid !important;
+  grid-template-columns: 120px 1fr auto !important;
+  gap: 8px !important;
+  align-items: end !important;
+  padding: 8px !important;
+  border-bottom: 1px solid #ddd !important;
+  background: #f7f7f7 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-tools label {
+  display: block !important;
+  font: bold 10px/1.3 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-tools input {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 3px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #7f9db9 !important;
+  padding: 3px 5px !important;
+  font: 11px Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-status {
+  margin: 0 !important;
+  padding: 4px 8px !important;
+  font: 10px/1.3 Verdana, Tahoma, sans-serif !important;
+  color: #444 !important;
+  min-height: 1.2em !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-status.is-error {
+  color: #a00 !important;
+  font-weight: 700 !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-cols {
+  display: grid !important;
+  grid-template-columns: 1fr 1.4fr !important;
+  gap: 10px !important;
+  padding: 8px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-cols h4 {
+  margin: 0 0 6px !important;
+  font: bold 11px/1.2 Verdana, Tahoma, sans-serif !important;
+  border-bottom: 1px solid #ccc !important;
+  padding-bottom: 3px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-row,
+html.vortex07-active #Body .vortex07-inbox-log-row {
+  padding: 6px !important;
+  border: 1px solid #ddd !important;
+  border-bottom-width: 0 !important;
+  background: #fff !important;
+  font: 10px/1.35 Verdana, Tahoma, sans-serif !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-row:last-child,
+html.vortex07-active #Body .vortex07-inbox-log-row:last-child {
+  border-bottom-width: 1px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-mod-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-log-meta {
+  color: #555 !important;
+  font-size: 9px !important;
+  margin-bottom: 2px !important;
+}
+
+html.vortex07-active #Body .vortex07-inbox-log-body {
+  white-space: pre-wrap !important;
+  word-break: break-word !important;
+}
+
+@media (max-width: 720px) {
+  html.vortex07-active #Body .vortex07-inbox-mod-cols,
+  html.vortex07-active #Body .vortex07-inbox-mod-tools {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ---- Mutual friends (profile stats + Social tab) ---- */
+html.vortex07-active #Body .vortex07-mutuals-hide {
+  display: none !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-panel {
+  margin-top: 10px !important;
+  padding: 8px 2px 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-status {
+  margin: 0 0 10px !important;
+  color: #666 !important;
+  font: 11px/1.4 var(--vx-ui-font) !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px 12px !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 72px !important;
+  text-decoration: none !important;
+  color: var(--vx-link) !important;
+  font: 10px/1.25 var(--vx-ui-font) !important;
+  text-align: center !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-card:hover,
+html.vortex07-active #Body .vortex07-mutuals-card:hover .vortex07-mutuals-name {
+  color: var(--vx-link-hover) !important;
+  text-decoration: underline !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-av {
+  display: block !important;
+  width: 64px !important;
+  height: 64px !important;
+  border: 1px solid var(--vx-border) !important;
+  background: #eee !important;
+  overflow: hidden !important;
+  margin-bottom: 4px !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-av img,
+html.vortex07-active #Body .vortex07-mutuals-img,
+html.vortex07-active #Body .vortex07-mutuals-ph {
+  display: block !important;
+  width: 64px !important;
+  height: 64px !important;
+  object-fit: cover !important;
+  image-rendering: auto !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-loading {
+  color: #666 !important;
+  font: 11px/1.4 var(--vx-ui-font) !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-ph {
+  background: repeating-linear-gradient(
+    -45deg,
+    #ddd,
+    #ddd 4px,
+    #e8e8e8 4px,
+    #e8e8e8 8px
+  ) !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-name {
+  display: block !important;
+  max-width: 72px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Body .vortex07-mutuals-tab.active,
+html.vortex07-active #Body .vortex07-mutuals-tab.is-active {
+  font-weight: 700 !important;
+}
+
+/* Classic top-bar In-Game chip (next to VP) — glossy Medium chrome */
+html.vortex07-active #Alerts .vortex07-players-online {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 0 !important;
+  vertical-align: middle !important;
+  cursor: default !important;
+}
+
+html.vortex07-active #Alerts .vortex07-players-online__text {
+  font: bold 11px/1 Verdana, Arial, Tahoma, sans-serif !important;
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+}
+
+/* VP economy chip (Discord bind) — gold StyleGuide chrome + XP panel */
+html.vortex07-active #Alerts .vortex07-vp-chip {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 0 !important;
+  vertical-align: middle !important;
+  overflow: visible !important;
+  z-index: 50 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  font: bold 11px/1 Verdana, Arial, Tahoma, sans-serif !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__label {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  letter-spacing: 0.02em !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__bal {
+  color: #000 !important;
+  -webkit-text-fill-color: #000 !important;
+  min-width: 1.2em !important;
+  text-align: right !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__panel {
+  position: absolute !important;
+  top: calc(100% + 4px) !important;
+  right: 0 !important;
+  width: 220px !important;
+  padding: 0 !important;
+  background: #ece9d8 !important;
+  border: 1px solid #888 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  border-bottom-color: #444 !important;
+  border-right-color: #444 !important;
+  /* XP window: roundy top, cornery bottom */
+  border-radius: 8px 8px 0 0 !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25) !important;
+  color: #000 !important;
+  font: 11px/1.35 var(--vx-ui-font) !important;
+  text-align: left !important;
+  overflow: hidden !important;
+  z-index: 60 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__titlebar,
+html.vortex07-active #Alerts .vortex07-vp-chip__titlebar.v07-xp-titlebar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-height: 22px !important;
+  padding: 2px 4px 2px 7px !important;
+  background: linear-gradient(180deg, var(--vx-luna-title-a) 0%, var(--vx-luna-title-b) 52%, var(--vx-luna-title-c) 100%) !important;
+  color: #fff !important;
+  font: bold 11px/1.2 Tahoma, "MS Sans Serif", sans-serif !important;
+  border-radius: 6px 6px 0 0 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__panel.v07-xp-dialog,
+html.vortex07-active #Alerts .vortex07-vp-chip__panel.vortex07-xp-window {
+  border: 2px solid !important;
+  border-color: var(--vx-luna-mid) var(--vx-luna-border) var(--vx-luna-border) var(--vx-luna-hi) !important;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__titlebar-text {
+  flex: 1 1 auto !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__close {
+  flex: 0 0 auto !important;
+  width: 16px !important;
+  height: 16px !important;
+  padding: 0 !important;
+  border: 1px solid #888 !important;
+  border-top-color: #fff !important;
+  border-left-color: #fff !important;
+  background: #ece9d8 !important;
+  color: #000 !important;
+  font: 700 12px/14px var(--vx-ui-font) !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__body {
+  padding: 8px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__balance-row {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin-bottom: 6px !important;
+  padding: 4px 6px !important;
+  background: #fff !important;
+  border: 1px solid #999 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__balance-label {
+  font: 700 10px/1 var(--vx-ui-font) !important;
+  color: #555 !important;
+  text-transform: uppercase !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__balance-val {
+  font: 700 13px/1 var(--vx-ui-font) !important;
+  color: #1a3a10 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__status {
+  margin: 0 0 8px !important;
+  font-size: 10px !important;
+  color: #333 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__field-label {
+  display: block !important;
+  margin: 0 0 3px !important;
+  font: 700 10px/1.2 var(--vx-ui-font) !important;
+  color: #444 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__bind {
+  margin-bottom: 8px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__bind-row {
+  display: flex !important;
+  gap: 4px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__bind[hidden],
+html.vortex07-active #Alerts .vortex07-vp-chip__actions[hidden],
+html.vortex07-active #Alerts .vortex07-vp-chip__quests[hidden],
+html.vortex07-active #Alerts .vortex07-vp-chip__relink[hidden],
+html.vortex07-active #Alerts .vortex07-vp-chip__panel[hidden] {
+  display: none !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__input {
+  flex: 1 !important;
+  min-width: 0 !important;
+  height: 22px !important;
+  padding: 0 5px !important;
+  border: 1px solid #888 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+  font: 11px var(--vx-ui-font) !important;
+  text-transform: uppercase !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__link,
+html.vortex07-active #Alerts .vortex07-vp-chip__daily {
+  height: 22px !important;
+  padding: 0 8px !important;
+  font: 700 11px var(--vx-ui-font) !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__relink {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 6px !important;
+  padding: 0 !important;
+  border: none !important;
+  background: none !important;
+  color: #1f4f9c !important;
+  font: 11px var(--vx-ui-font) !important;
+  text-align: left !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__hint {
+  color: #555 !important;
+  font-size: 10px !important;
+  margin: 4px 0 0 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  align-items: center !important;
+  margin-bottom: 4px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quests {
+  margin: 6px 0 4px !important;
+  padding-top: 6px !important;
+  border-top: 1px solid #c8c0d8 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quests-head {
+  font: 700 11px var(--vx-ui-font) !important;
+  color: #3a2860 !important;
+  margin-bottom: 4px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  margin: 0 0 4px !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-meta {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 1px !important;
+  min-width: 0 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-title {
+  font: 11px var(--vx-ui-font) !important;
+  color: #222 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-reward {
+  font: 10px var(--vx-ui-font) !important;
+  color: #5a4810 !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-prog,
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-done {
+  font: 10px var(--vx-ui-font) !important;
+  color: #555 !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quest-claim {
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  white-space: nowrap !important;
+}
+
+html.vortex07-active #Alerts .vortex07-vp-chip__quests-soon {
+  margin: 4px 0 0 !important;
+  font: italic 10px var(--vx-ui-font) !important;
+  color: #6a5a8a !important;
+}
+
+/* ---- Vortex07 Bulletin (#v07-news) ---- */
+
+html.vortex07-news-page #Body > *:not(#vortex07-news-root),
+html.vortex07-news-page #Container #Body > *:not(#vortex07-news-root) {
+  display: none !important;
+}
+
+html.vortex07-active .vortex07-news {
+  max-width: 720px !important;
+  margin: 12px auto 24px !important;
+  padding: 0 12px !important;
+}
+
+html.vortex07-active .vortex07-news__header {
+  margin-bottom: 16px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 2px solid #6a5a9a !important;
+}
+
+html.vortex07-active .vortex07-news__title {
+  margin: 0 0 6px !important;
+  font: 700 22px/1.2 var(--vx-ui-font) !important;
+  color: #2a1a4a !important;
+}
+
+html.vortex07-active .vortex07-news__lead {
+  margin: 0 !important;
+  font: 12px/1.4 var(--vx-ui-font) !important;
+  color: #444 !important;
+}
+
+html.vortex07-active .vortex07-news__post {
+  margin: 0 0 14px !important;
+  padding: 10px 0 !important;
+  border-bottom: 1px solid #d0c8dc !important;
+}
+
+html.vortex07-active .vortex07-news__date {
+  display: block !important;
+  font: 10px var(--vx-ui-font) !important;
+  color: #6a5a8a !important;
+  margin-bottom: 2px !important;
+}
+
+html.vortex07-active .vortex07-news__post-title {
+  margin: 0 0 4px !important;
+  font: 700 14px/1.3 var(--vx-ui-font) !important;
+  color: #222 !important;
+}
+
+html.vortex07-active .vortex07-news__post-body {
+  margin: 0 !important;
+  font: 12px/1.45 var(--vx-ui-font) !important;
+  color: #333 !important;
+}
+
+
+/* Final XP notification pass - wins over route-specific status rules. */
+html.vortex07-active :where(
+    #Body > .load-notice,
+    #Body .dl-notice,
+    #Body .error-msg,
+    #Body .vortex07-comments-status:not(:empty),
+    #Body .vortex07-forum-status:not(:empty),
+    #Body .vortex07-inbox-status:not(:empty),
+    #Body .vortex07-settings-status:not(:empty),
+    #Body .vortex07-mutuals-status:not(:empty),
+    #Body .vortex07-forum-mod-status:not(:empty),
+    #Body .vortex07-inbox-mod-status:not(:empty),
+  ) {
+  --v07-xp-msg-icon: var(--v07-xp-info);
+  --v07-xp-msg-border: #7f9db9;
+  --v07-xp-msg-fill-a: #fffef3;
+  --v07-xp-msg-fill-b: #f1f4fb;
+  position: relative !important;
+  display: block !important;
+  min-height: 20px !important;
+  margin: 0 0 8px !important;
+  padding: 5px 8px 5px 30px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--v07-xp-msg-border) !important;
+  border-top-color: color-mix(in srgb, var(--v07-xp-msg-border) 45%, #fff) !important;
+  border-left-color: color-mix(in srgb, var(--v07-xp-msg-border) 45%, #fff) !important;
+  background: linear-gradient(180deg, var(--v07-xp-msg-fill-a), var(--v07-xp-msg-fill-b)) !important;
+  color: #111 !important;
+  -webkit-text-fill-color: #111 !important;
+  font: 11px/1.35 var(--vx-ui-font) !important;
+  box-shadow: none !important;
+  text-align: left !important;
+}
+
+html.vortex07-active :where(
+    #Body > .load-notice,
+    #Body .dl-notice,
+    #Body .error-msg,
+    #Body .vortex07-comments-status:not(:empty),
+    #Body .vortex07-forum-status:not(:empty),
+    #Body .vortex07-inbox-status:not(:empty),
+    #Body .vortex07-settings-status:not(:empty),
+    #Body .vortex07-mutuals-status:not(:empty),
+    #Body .vortex07-forum-mod-status:not(:empty),
+    #Body .vortex07-inbox-mod-status:not(:empty),
+  )::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 7px !important;
+  top: 50% !important;
+  width: 16px !important;
+  height: 16px !important;
+  transform: translateY(-50%) !important;
+  background-image: var(--v07-xp-msg-icon) !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+  background-size: contain !important;
+}
+
+html.vortex07-active :where(#Body > .load-notice) {
+  --v07-xp-msg-icon: var(--v07-xp-warning) !important;
+  --v07-xp-msg-border: #c7a44b !important;
+  --v07-xp-msg-fill-a: #fff8cf !important;
+  --v07-xp-msg-fill-b: #fff1a8 !important;
+}
+
+html.vortex07-active :where(
+    #Body .error-msg,
+    #Body .vortex07-comments-status.is-error,
+    #Body .vortex07-forum-status.is-error,
+    #Body .vortex07-inbox-status.is-error,
+    #Body .vortex07-forum-mod-status.is-error,
+    #Body .vortex07-inbox-mod-status.is-error
+  ) {
+  --v07-xp-msg-icon: var(--v07-xp-error) !important;
+  --v07-xp-msg-border: #b15a5a !important;
+  --v07-xp-msg-fill-a: #fff1f1 !important;
+  --v07-xp-msg-fill-b: #ffdcdc !important;
+  color: #4a0000 !important;
+  -webkit-text-fill-color: #4a0000 !important;
+}
+
+.xp-button {
+  background: var(--xp-face);
+  border-top: 1px solid var(--xp-light);
+  border-left: 1px solid var(--xp-light);
+  border-right: 1px solid var(--xp-dark);
+  border-bottom: 1px solid var(--xp-dark);
+  padding: 2px 8px;
+  cursor: pointer;
+}
+
+.xp-button:active {
+  border-top: 1px solid var(--xp-dark);
+  border-left: 1px solid var(--xp-dark);
+  border-right: 1px solid var(--xp-light);
+  border-bottom: 1px solid var(--xp-light);
+}
+
+/* XP Base Styles */
+body {
+  font: 11px Tahoma, "MS Sans Serif", sans-serif;
+  background: #3a6ea5; /* classic XP desktop background */
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+/* Windows */
+.vortex07-xp-window {
+  position: fixed;
+  background: #ece9d8;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #5e5e5e;
+  border-bottom: 1px solid #5e5e5e;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  min-height: 150px;
+  resize: none;
+  user-select: none;
+}
+
+.vortex07-xp-titlebar {
+  background: linear-gradient(to right, #0058ee, #3a93ff);
+  height: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  color: white;
+  font-weight: bold;
+  font-size: 11px;
+  cursor: default;
+  flex-shrink: 0;
+}
+.vortex07-xp-titlebar__icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+}
+.vortex07-xp-titlebar__text {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vortex07-xp-titlebar__buttons {
+  display: flex;
+  gap: 2px;
+}
+.vortex07-xp-titlebar__btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 12px;
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  line-height: 16px;
+  text-align: center;
+  padding: 0;
+}
+.vortex07-xp-titlebar__btn:hover {
+  background: rgba(255,255,255,0.2);
+}
+.vortex07-xp-titlebar__close:hover {
+  background: #e81123;
+}
+.vortex07-xp-menubar {
+  background: #f0f0f0;
+  border-bottom: 1px solid #a0a0a0;
+  padding: 2px 6px;
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+.vortex07-xp-menubar span {
+  cursor: default;
+}
+.vortex07-xp-window-content {
+  flex: 1;
+  padding: 8px;
+  overflow: auto;
+  background: #ffffff;
+}
+.vortex07-xp-statusbar {
+  background: #f0f0f0;
+  border-top: 1px solid #a0a0a0;
+  padding: 2px 6px;
+  font-size: 11px;
+  flex-shrink: 0;
+}
+
+/* Taskbar */
+.vortex07-taskbar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(to bottom, #245edc, #1a4a9e);
+  border-top: 1px solid #3a6ea5;
+  display: flex;
+  align-items: center;
+  padding: 0 4px;
+  z-index: 9999;
+}
+.vortex07-start-btn {
+  background: linear-gradient(to bottom, #3a6ea5, #1a4a9e);
+  border: 1px solid #0a2a6e;
+  color: white;
+  font-weight: bold;
+  padding: 0 12px 0 4px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+}
+.vortex07-start-btn img {
+  height: 24px;
+}
+.vortex07-taskbar-windows {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+  margin: 0 8px;
+  overflow-x: auto;
+}
+.vortex07-taskbar-window-btn {
+  background: #ece9d8;
+  border: 1px solid #a0a0a0;
+  padding: 0 10px;
+  height: 26px;
+  font-size: 11px;
+  cursor: pointer;
+  min-width: 80px;
+  max-width: 160px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vortex07-taskbar-window-btn.minimized {
+  background: #d4d0c8;
+}
+.vortex07-systemtray {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #1a4a9e;
+  padding: 0 6px;
+  height: 30px;
+  border: 1px solid #0a2a6e;
+  color: white;
+  font-size: 11px;
+}
+
+/* Start Menu */
+.vortex07-startmenu {
+  position: fixed;
+  width: 320px;
+  background: #ffffff;
+  border: 2px solid #0a2a6e;
+  border-bottom: none;
+  display: flex;
+  box-shadow: 2px 2px 0 rgba(0,0,0,0.35);
+  z-index: 10000;
+}
+.vortex07-startmenu-left {
+  flex: 1;
+  padding: 6px 0;
+  background: #f0f0f0;
+}
+.vortex07-startmenu-right {
+  width: 140px;
+  padding: 6px 0;
+  background: #ece9d8;
+  border-left: 1px solid #a0a0a0;
+}
+.vortex07-startmenu-item {
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 11px;
+}
+.vortex07-startmenu-item:hover {
+  background: #0058ee;
+  color: white;
+}

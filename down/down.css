@@ -71,22 +71,87 @@ html.vortex07-down .v07-down-body {
 }
 
 html.vortex07-down .v07-down-panel {
-  background: #fff;
-  border: 1px solid #98aab1;
-  border-top-color: #b0b8c8;
-  border-left-color: #b0b8c8;
+  background: #ece9d8;
+  border: 2px solid #0a246a;
+  border-top-color: #5a8dee;
+  border-left-color: #5a8dee;
+  border-bottom-color: #003c74;
+  border-right-color: #003c74;
   overflow: hidden;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+html.vortex07-down .v07-down-titlebar {
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 3px 2px 7px;
+  background: linear-gradient(180deg, #3b7cff 0%, #0a246a 50%, #3a6ea5 100%);
+  color: #fff;
+  font: bold 11px/1.2 Tahoma, Arial, sans-serif;
+}
+
+html.vortex07-down .v07-down-titlebar-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.vortex07-down .v07-down-titlebar-close {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border: 1px solid #fff;
+  border-right-color: #404040;
+  border-bottom-color: #404040;
+  background: linear-gradient(180deg, #fff 0%, #ece9d8 48%, #d4d0c8 100%);
+  color: #000;
+  font: bold 11px/14px Tahoma, Arial, sans-serif;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+html.vortex07-down .v07-down-message {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 10px;
+  padding: 14px 14px 6px;
+  background: #ece9d8;
+}
+
+html.vortex07-down .v07-down-xp-icon {
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+  margin-top: 4px;
+  image-rendering: auto;
+}
+
+html.vortex07-down .v07-down-workstation {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  width: 42px;
+  height: 42px;
+  opacity: 0.16;
+  pointer-events: none;
+}
+
+html.vortex07-down .v07-down-copy {
+  min-width: 0;
 }
 
 html.vortex07-down .v07-down-title {
   margin: 0;
-  padding: 7px 12px;
-  font: bold 13px/1.3 "Arial Black", Arial, sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: linear-gradient(180deg, #f8f8ff 0%, #dde1f0 100%);
-  border-bottom: 2px solid #5c4a9e;
-  color: #1a1430;
+  padding: 0 0 7px;
+  font: bold 12px/1.35 Tahoma, Arial, sans-serif;
+  background: transparent;
+  border: none;
+  color: #000;
 }
 
 html.vortex07-down .v07-down-badge {
@@ -107,7 +172,7 @@ html.vortex07-down .v07-down-meta,
 html.vortex07-down .v07-down-hint,
 html.vortex07-down .v07-down-detail {
   margin: 0;
-  padding: 10px 14px 0;
+  padding: 0 0 8px;
   font: 11px/1.55 Tahoma, Arial, sans-serif;
   color: #1a1430;
 }
@@ -129,7 +194,8 @@ html.vortex07-down .v07-down-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 16px 14px 8px;
+  justify-content: flex-end;
+  padding: 12px 14px 10px;
 }
 
 html.vortex07-down .v07-down-btn {
@@ -170,7 +236,7 @@ html.vortex07-down .v07-down-btn-primary {
 html.vortex07-down .v07-down-status {
   margin: 8px 14px 0;
   padding: 8px 10px;
-  background: #fffbf0;
+  background: #fff;
   border: 1px inset #c8d0d8;
   font: 10px/1.45 "Courier New", Courier, monospace;
   color: #222;
@@ -179,9 +245,26 @@ html.vortex07-down .v07-down-status {
 }
 
 html.vortex07-down .v07-down-hint {
-  padding-bottom: 14px;
+  padding: 0 14px 14px;
   color: #555;
   font-size: 10px;
+}
+
+@media (max-width: 560px) {
+  html.vortex07-down .v07-down-message {
+    grid-template-columns: 34px 1fr;
+    gap: 8px;
+    padding: 12px 10px 6px;
+  }
+
+  html.vortex07-down .v07-down-xp-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  html.vortex07-down .v07-down-workstation {
+    display: none;
+  }
 }
 
 html.vortex07-down .v07-down-footer {

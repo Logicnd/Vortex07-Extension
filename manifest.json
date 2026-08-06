@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Vortex07",
-  "version": "2.4.6",
-  "description": "Clean 2006–2007 Roblox / XP restyle for playvortex.io — centered shell, period chrome.",
+  "version": "2.13.0",
+  "description": "Clean 2006-2007 Roblox / XP restyle for playvortex.io \u2014 centered shell, period chrome. Syncs session to local Vortimon hub.",
   "icons": {
     "16": "assets/icons/icon16.png",
     "48": "assets/icons/icon48.png",
@@ -15,41 +15,52 @@
       "48": "assets/icons/icon48.png",
       "128": "assets/icons/icon128.png"
     },
-    "default_title": "VORTEX07"
+    "default_title": "Vortex 07"
   },
   "content_scripts": [
     {
       "matches": [
         "*://*.playvortex.io/*",
-        "*://connect98.serv00.net/*",
         "http://127.0.0.1:5173/*",
         "http://localhost:5173/*"
       ],
+      "css": [
+        "anti-fouc.css",
+        "skin.css"
+      ],
       "js": [
         "src/boot.js",
-        "src/browser.js",
-        "src/settings.js",
-        "src/theme.js",
-        "src/down.js",
-        "src/carousel.js",
+        "src/core.js",
+        "src/xp.js",
+        "src/render.js",
         "src/catalog.js",
-        "src/badges.js",
-        "src/bio.js",
-        "src/reputation.js",
-        "src/page-settings.js",
-        "src/legal.js",
-        "src/layout.js"
+        "src/profile.js",
+        "src/games.js",
+        "src/community.js",
+        "src/economy.js",
+        "src/shell.js"
       ],
       "run_at": "document_start"
     }
   ],
-  "permissions": ["storage", "tabs"],
-  "minimum_chrome_version": "88",
+  "background": {
+    "scripts": [
+      "src/background/service-worker.js"
+    ],
+    "service_worker": "src/background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "cookies"
+  ],
+  "minimum_chrome_version": "121",
   "host_permissions": [
     "*://*.playvortex.io/*",
-    "*://connect98.serv00.net/*",
-    "http://127.0.0.1:5173/*",
-    "http://localhost:5173/*"
+    "https://vortex07-api.vercel.app/*",
+    "https://vortiety-economy.vercel.app/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
@@ -57,17 +68,16 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "vortex07@playvortex.extension",
-      "strict_min_version": "109.0"
+      "strict_min_version": "121.0"
     },
     "gecko_android": {
-      "strict_min_version": "109.0"
+      "strict_min_version": "121.0"
     }
   },
   "web_accessible_resources": [
     {
       "matches": [
         "*://*.playvortex.io/*",
-        "*://connect98.serv00.net/*",
         "http://127.0.0.1:5173/*",
         "http://localhost:5173/*"
       ],
@@ -78,12 +88,21 @@
         "assets/download/*",
         "assets/ui/*",
         "assets/catalog/*",
+        "assets/xp/*",
         "assets/logo.png",
         "assets/topbar.jpg",
         "assets/playbutton.png",
+        "assets/bg.jpg",
+        "anti-fouc.css",
         "skin.css",
         "down/down.css"
       ]
     }
-  ]
+  ],
+  "externally_connectable": {
+    "matches": [
+      "http://127.0.0.1:8787/*",
+      "http://localhost:8787/*"
+    ]
+  }
 }

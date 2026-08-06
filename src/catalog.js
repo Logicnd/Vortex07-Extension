@@ -459,7 +459,8 @@
     const tick = () => {
       syncBodyMapColors();
       ticks += 1;
-      if (ticks < 40) setTimeout(tick, 250);
+      // Short catch-up only — site paints swatches async after load.
+      if (ticks < 8) setTimeout(tick, 300);
     };
     tick();
   }
@@ -512,7 +513,14 @@
     if (!swatchObserver) {
       const grid = section.querySelector(".body-colors-grid");
       if (grid) {
-        swatchObserver = new MutationObserver(() => syncBodyMapColors());
+        let syncTimer = null;
+        swatchObserver = new MutationObserver(() => {
+          if (syncTimer) return;
+          syncTimer = setTimeout(() => {
+            syncTimer = null;
+            syncBodyMapColors();
+          }, 50);
+        });
         swatchObserver.observe(grid, {
           attributes: true,
           subtree: true,
@@ -728,157 +736,21 @@
     applyCategoryFilter();
   }
 
-  let catalogAutosaveTimer = null;
-  let catalogAutosaveObserver = null;
-  let catalogAutosaveBusy = false;
-  let catalogAutosaveQueued = false;
-  let catalogEquipClickBound = false;
-  let catalogAutosaveEnabled = true;
-
-  function ensureCatalogAutosaveStatus(saveBtn) {
-    let status = document.getElementById("vortex07-catalog-autosave");
-    if (status) return status;
-
-    status = document.createElement("div");
-    status.id = "vortex07-catalog-autosave";
-    status.className = "vortex07-catalog-autosave";
-    status.textContent = "Equip autosaves";
-    saveBtn.insertAdjacentElement("afterend", status);
-    return status;
-  }
-
-  function scheduleCatalogAutosave(delay = 40) {
-    if (!catalogAutosaveEnabled) return;
-    const saveBtn = document.getElementById("save-btn");
-    const status = document.getElementById("vortex07-catalog-autosave");
-    if (!saveBtn || !status) return;
-
-    if (catalogAutosaveBusy) {
-      catalogAutosaveQueued = true;
-      status.textContent = "Saving…";
-      status.dataset.state = "pending";
-      return;
-    }
-    if (catalogAutosaveTimer) clearTimeout(catalogAutosaveTimer);
-    status.textContent = "Saving…";
-    status.dataset.state = "pending";
-    catalogAutosaveTimer = setTimeout(() => {
-      catalogAutosaveTimer = null;
-      if (!catalogAutosaveEnabled) return;
-      if (catalogAutosaveBusy) {
-        catalogAutosaveQueued = true;
-        return;
-      }
-      if (saveBtn.disabled) {
-        status.textContent = "Saved";
-        status.dataset.state = "saved";
-        return;
-      }
-      catalogAutosaveBusy = true;
-      catalogAutosaveQueued = false;
-      status.textContent = "Saving…";
-      status.dataset.state = "saving";
-      saveBtn.click();
-      setTimeout(() => {
-        catalogAutosaveBusy = false;
-        if (!catalogAutosaveEnabled) return;
-        if (!saveBtn.disabled || catalogAutosaveQueued) {
-          catalogAutosaveQueued = false;
-          scheduleCatalogAutosave(40);
-          return;
-        }
-        status.textContent = "Saved";
-        status.dataset.state = "saved";
-      }, 700);
-    }, delay);
-  }
-
-  function setCatalogAutosaveUi(enabled) {
+  function ensureManualSaveButton() {
     const saveBtn = document.getElementById("save-btn");
     if (!saveBtn) return false;
 
-    catalogAutosaveEnabled = Boolean(enabled);
-    const status = ensureCatalogAutosaveStatus(saveBtn);
+    saveBtn.classList.remove("vortex07-catalog-save-hidden");
+    saveBtn.removeAttribute("aria-hidden");
+    saveBtn.removeAttribute("data-vortex07-autosave");
+    saveBtn.tabIndex = 0;
 
-    if (catalogAutosaveEnabled) {
-      saveBtn.classList.add("vortex07-catalog-save-hidden");
-      saveBtn.setAttribute("aria-hidden", "true");
-      saveBtn.tabIndex = -1;
-      status.hidden = false;
-      status.textContent = "Equip autosaves";
-      status.dataset.state = "idle";
-      if (!saveBtn.disabled) scheduleCatalogAutosave(40);
-    } else {
-      if (catalogAutosaveTimer) {
-        clearTimeout(catalogAutosaveTimer);
-        catalogAutosaveTimer = null;
-      }
-      catalogAutosaveQueued = false;
-      saveBtn.classList.remove("vortex07-catalog-save-hidden");
-      saveBtn.removeAttribute("aria-hidden");
-      saveBtn.tabIndex = 0;
-      status.hidden = true;
-      status.textContent = "Manual save";
-      status.dataset.state = "manual";
-    }
+    document.getElementById("vortex07-catalog-autosave")?.remove();
     return true;
-  }
-
-  function installCatalogAutosave() {
-    const saveBtn = document.getElementById("save-btn");
-    if (!saveBtn) return false;
-
-    if (!catalogEquipClickBound) {
-      catalogEquipClickBound = true;
-      document.addEventListener(
-        "click",
-        (event) => {
-          if (!catalogAutosaveEnabled || !isCatalogRoute()) return;
-          const target = event.target;
-          if (!(target instanceof Element)) return;
-          const equipClick = target.closest(
-            ".market-card, .face-card, .body-type-btn",
-          );
-          if (!equipClick) return;
-          setTimeout(() => scheduleCatalogAutosave(40), 0);
-        },
-        true,
-      );
-    }
-
-    if (catalogAutosaveObserver) catalogAutosaveObserver.disconnect();
-    catalogAutosaveObserver = new MutationObserver(() => {
-      if (!catalogAutosaveEnabled) return;
-      if (!saveBtn.disabled) scheduleCatalogAutosave(100);
-    });
-    catalogAutosaveObserver.observe(saveBtn, {
-      attributes: true,
-      attributeFilter: ["disabled"],
-    });
-
-    setCatalogAutosaveUi(catalogAutosaveEnabled);
-    return true;
-  }
-
-  async function syncAutosaveMode(enabled) {
-    if (typeof enabled === "boolean") {
-      catalogAutosaveEnabled = enabled;
-    } else {
-      const Schema = global.Vortex07SettingsSchema;
-      const data = await global.Vortex07Ext.storageGet("sync", {
-        vortex07Settings: Schema?.DEFAULT_SETTINGS || {},
-      });
-      const settings = Schema?.normalizeSettings
-        ? Schema.normalizeSettings(data.vortex07Settings)
-        : data.vortex07Settings || {};
-      catalogAutosaveEnabled = settings.catalogAutosave !== false;
-    }
-    if (!isCatalogRoute()) return catalogAutosaveEnabled;
-    setCatalogAutosaveUi(catalogAutosaveEnabled);
-    return catalogAutosaveEnabled;
   }
 
   function enhanceCatalogPage() {
+    if (!document.documentElement.classList.contains("vortex07-active")) return false;
     if (!isCatalogRoute()) return false;
     if (
       !document.querySelector(".catalog-container, .avatar-panel, #market-grid")
@@ -896,33 +768,22 @@
     bindNativeBodyColorHooks();
     watchMarketGrid();
     applyCategoryFilter();
-    installCatalogAutosave();
+    ensureManualSaveButton();
     return true;
   }
 
   function startCatalogWatch() {
-    syncAutosaveMode().finally(() => {
+    enhanceCatalogPage();
+
+    let attempts = 0;
+    const tick = () => {
+      if (!isCatalogRoute()) return;
       enhanceCatalogPage();
-
-      let attempts = 0;
-      const tick = () => {
-        if (!isCatalogRoute()) return;
-        enhanceCatalogPage();
-        attempts += 1;
-        if (attempts < 20) setTimeout(tick, 250);
-      };
-      setTimeout(tick, 100);
-    });
+      attempts += 1;
+      if (attempts < 20) setTimeout(tick, 250);
+    };
+    setTimeout(tick, 100);
   }
-
-  global.Vortex07Ext?.onStorageChanged?.((changes, area) => {
-    if (area !== "sync" || !changes.vortex07Settings) return;
-    const Schema = global.Vortex07SettingsSchema;
-    const next = Schema?.normalizeSettings
-      ? Schema.normalizeSettings(changes.vortex07Settings.newValue)
-      : changes.vortex07Settings.newValue;
-    syncAutosaveMode(next?.catalogAutosave !== false);
-  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", startCatalogWatch, {
@@ -937,6 +798,5 @@
     setGroup,
     setSub,
     startCatalogWatch,
-    syncAutosaveMode,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);

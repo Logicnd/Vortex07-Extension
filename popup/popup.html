@@ -8,11 +8,22 @@
   <body>
     <div class="popup-shell" id="popupShell">
       <div class="popup-titlebar">
-        <span class="popup-titlebar-glyph" aria-hidden="true">V07</span>
-        <span class="popup-titlebar-text">Vortex07</span>
+        <img
+          class="popup-titlebar-icon"
+          src="../assets/xp/workstation.svg"
+          alt=""
+          width="16"
+          height="16"
+        />
+        <span class="popup-titlebar-text">Vortex 07</span>
+        <span class="popup-titlebar-controls" aria-hidden="true">
+          <span class="popup-tb-btn">_</span>
+          <span class="popup-tb-btn">□</span>
+          <span class="popup-tb-btn popup-tb-close">×</span>
+        </span>
       </div>
 
-      <div class="popup-client">
+      <div class="popup-client" id="popupHome">
         <div class="popup-about-logo-wrap">
           <img
             class="popup-about-logo"
@@ -22,64 +33,101 @@
             height="48"
           />
         </div>
-        <p class="popup-about-tagline">Clean retro playvortex.io</p>
-        <p class="popup-ver" id="popupVersion">v…</p>
+        <p class="popup-about-tagline">Clean retro shell for playvortex.io</p>
+        <p class="popup-ver" id="popupVersion">v...</p>
 
-        <fieldset class="popup-group" data-group="quick">
+        <fieldset class="popup-group" data-group="info" id="infoBox" data-balloon-target>
+          <legend>What Vortex07 does</legend>
+          <p class="popup-info-text">
+            Syncs your playvortex session locally. No passwords or tracking.
+            <a href="#" id="openPrivacy" class="popup-info-link">Learn more</a>
+          </p>
+        </fieldset>
+
+        <fieldset class="popup-group" data-group="quick" id="toggleGroup">
           <legend>Quick toggles</legend>
-          <label class="popup-row popup-row-master">
+          <label class="popup-row popup-row-master" id="toggleRow" data-balloon-target>
             <input type="checkbox" id="toggleEnabled" data-setting="enabled" />
             <span>Enable Vortex07</span>
-          </label>
-          <label class="popup-row">
-            <input
-              type="checkbox"
-              id="toggleCatalogAutosave"
-              data-setting="catalogAutosave"
-            />
-            <span>Catalog autosave</span>
-          </label>
-          <label class="popup-row popup-row-select">
-            <span>Online status</span>
-            <select id="selectOnlineVisibility" data-setting="onlineVisibility">
-              <option value="everyone">Everyone</option>
-              <option value="friends">Friends</option>
-              <option value="followers">Followers</option>
-              <option value="nobody">Nobody</option>
-            </select>
           </label>
           <p class="popup-hint" id="saveStatus">Ready</p>
         </fieldset>
 
-        <a
-          class="popup-open-site"
-          href="https://www.playvortex.io/home"
-          target="_blank"
-          rel="noopener noreferrer"
-          id="openSite"
-        >
-          Open playvortex.io
-        </a>
+        <div class="popup-actions">
+          <a
+            class="popup-open-site"
+            href="https://www.playvortex.io/home"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="openSite"
+          >
+            Open playvortex.io
+          </a>
+          <button type="button" class="popup-open-site" id="openStatus">
+            Server status
+          </button>
+          <a
+            class="popup-discord"
+            href="https://discord.gg/QYZS9zdeMr"
+            target="_blank"
+            rel="noopener noreferrer"
+            id="openDiscord"
+          >
+            Discord community
+          </a>
+        </div>
+      </div>
 
-        <a
-          class="popup-discord"
-          href="https://discord.gg/QYZS9zdeMr"
-          target="_blank"
-          rel="noopener noreferrer"
-          id="openDiscord"
-        >
-          Discord community
-        </a>
+      <div class="popup-client popup-privacy-view" id="popupPrivacyView" hidden>
+        <div class="popup-privacy-head">
+          <button type="button" class="popup-privacy-back" id="privacyBack" title="Back">‹</button>
+          <h2 class="popup-privacy-title">Data &amp; Privacy</h2>
+        </div>
+        <div class="popup-privacy-content">
+          <h3 class="popup-privacy-subhead">What we collect</h3>
+          <ul class="popup-privacy-list">
+            <li>Your playvortex session (wallet, profile)</li>
+            <li>Local browser storage only</li>
+          </ul>
+
+          <h3 class="popup-privacy-subhead">What we don't collect</h3>
+          <ul class="popup-privacy-list">
+            <li>Passwords or authentication tokens</li>
+            <li>Browsing history outside playvortex.io</li>
+            <li>Personal or identifying information</li>
+            <li>Keystroke or activity logging</li>
+          </ul>
+
+          <h3 class="popup-privacy-subhead">External connections</h3>
+          <ul class="popup-privacy-list">
+            <li><strong>vortex07-api.vercel.app</strong> — Game data sync</li>
+            <li><strong>vortiety-economy.vercel.app</strong> — Economy tracking</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="popup-client popup-status-view" id="popupStatusView" hidden>
+        <div class="popup-status-head">
+          <button type="button" class="popup-status-back" id="statusBack" title="Back">‹</button>
+          <h2 class="popup-status-title">Server status</h2>
+        </div>
+        <p class="popup-status-sub">Custom hosted Vortex07 APIs</p>
+        <ul class="popup-status-list" id="statusList" aria-live="polite"></ul>
+        <button type="button" class="popup-open-site popup-status-refresh" id="statusRefresh">
+          Refresh
+        </button>
       </div>
 
       <div class="popup-statusbar" id="popupStatusbar">
-        <span id="popupStatus">Fan extension — not affiliated</span>
-        <span class="popup-statusbar-ver" id="popupStatusVer">v…</span>
+        <span id="popupStatus" data-balloon-target>
+          <span class="popup-status-icon" role="img" aria-label="Disclaimer">i</span>
+          Fan extension — not affiliated
+        </span>
+        <span class="popup-statusbar-ver" id="popupStatusVer">v...</span>
       </div>
     </div>
 
-    <script src="../src/browser.js"></script>
-    <script src="../src/settings.js"></script>
+    <script src="popup-shim.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

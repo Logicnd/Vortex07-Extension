@@ -1,5 +1,8 @@
-/* Vortex07 cross-browser extension API (Chrome, Edge, Brave, Firefox). */
-(function initVortex07ExtApi(global) {
+/**
+ * Thin Ext + settings schema for the popup page only.
+ * Avoids loading the full content-script stack (api/roles/etc).
+ */
+(function initPopupShim(global) {
   const ext = typeof browser !== "undefined" ? browser : chrome;
 
   function normalizeGetFallback(keys) {
@@ -25,68 +28,52 @@
           resolve(method === "get" ? normalizeGetFallback(arg) : undefined);
           return;
         }
-
         const bound = fn.bind(store);
         let pending;
-
         try {
           pending = bound(arg);
-        } catch (_err) {
+        } catch {
           pending = null;
         }
-
         if (pending && typeof pending.then === "function") {
           pending
             .then((value) => {
-              if (method === "get") {
-                resolve(value ?? normalizeGetFallback(arg));
-                return;
-              }
-              resolve(value);
+              resolve(
+                method === "get" ? value ?? normalizeGetFallback(arg) : value,
+              );
             })
             .catch(() => {
               resolve(method === "get" ? normalizeGetFallback(arg) : undefined);
             });
           return;
         }
-
         if (method === "get") {
           bound(arg, (data) => {
-            if (ext.runtime?.lastError) {
-              resolve(normalizeGetFallback(arg));
-              return;
-            }
-            resolve(data ?? normalizeGetFallback(arg));
+            resolve(
+              ext.runtime?.lastError
+                ? normalizeGetFallback(arg)
+                : data ?? normalizeGetFallback(arg),
+            );
           });
           return;
         }
-
         bound(arg, () => resolve());
-      } catch (_err) {
+      } catch {
         resolve(method === "get" ? normalizeGetFallback(arg) : undefined);
       }
     });
   }
 
-  function storageGet(area, keys) {
-    return runStorageMethod("get", area, keys);
-  }
-
-  function storageSet(area, items) {
-    return runStorageMethod("set", area, items);
-  }
-
   function getManifest() {
     try {
       return ext.runtime?.getManifest?.() || null;
-    } catch (_err) {
+    } catch {
       return null;
     }
   }
 
   function getURL(path) {
     try {
-      // Prefer chrome.runtime when id is present — avoids chrome-extension://invalid
       if (typeof chrome !== "undefined" && chrome.runtime?.id && chrome.runtime.getURL) {
         const url = chrome.runtime.getURL(path);
         if (url && !/\/\/invalid\b/i.test(url)) return url;
@@ -95,18 +82,10 @@
         const url = ext.runtime.getURL(path);
         if (url && !/\/\/invalid\b/i.test(url)) return url;
       }
-    } catch (_err) {
+    } catch {
       /* ignore */
     }
     return "";
-  }
-
-  function onStorageChanged(listener) {
-    try {
-      ext.storage?.onChanged?.addListener?.(listener);
-    } catch (_err) {
-      /* ignore */
-    }
   }
 
   function queryTabs(queryInfo) {
@@ -123,28 +102,8 @@
           return;
         }
         fn.call(ext.tabs, queryInfo, (tabs) => resolve(tabs || []));
-      } catch (_err) {
+      } catch {
         resolve([]);
-      }
-    });
-  }
-
-  function createTab(createProperties) {
-    return new Promise((resolve) => {
-      try {
-        const fn = ext.tabs?.create;
-        if (typeof fn !== "function") {
-          resolve(null);
-          return;
-        }
-        const pending = fn.call(ext.tabs, createProperties);
-        if (pending && typeof pending.then === "function") {
-          pending.then(resolve).catch(() => resolve(null));
-          return;
-        }
-        fn.call(ext.tabs, createProperties, (tab) => resolve(tab || null));
-      } catch (_err) {
-        resolve(null);
       }
     });
   }
@@ -163,7 +122,7 @@
           return;
         }
         fn.call(ext.tabs, tabId, () => resolve());
-      } catch (_err) {
+      } catch {
         resolve();
       }
     });
@@ -171,13 +130,19 @@
 
   global.Vortex07Ext = {
     api: ext,
-    storageGet,
-    storageSet,
+    storageGet: (area, keys) => runStorageMethod("get", area, keys),
+    storageSet: (area, items) => runStorageMethod("set", area, items),
     getManifest,
     getURL,
-    onStorageChanged,
     queryTabs,
-    createTab,
     reloadTab,
+  };
+
+  const DEFAULT_SETTINGS = { enabled: true };
+  global.Vortex07SettingsSchema = {
+    DEFAULT_SETTINGS,
+    normalizeSettings(settings) {
+      return { enabled: settings?.enabled !== false };
+    },
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
