@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Vortex07",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "Clean 2006-2007 Roblox / XP restyle for playvortex.io \u2014 centered shell, period chrome. Syncs session to local Vortimon hub.",
   "icons": {
     "16": "assets/icons/icon16.png",
@@ -25,7 +25,6 @@
         "http://localhost:5173/*"
       ],
       "css": [
-        "anti-fouc.css",
         "skin.css"
       ],
       "js": [
@@ -93,7 +92,6 @@
         "assets/topbar.jpg",
         "assets/playbutton.png",
         "assets/bg.jpg",
-        "anti-fouc.css",
         "skin.css",
         "down/down.css"
       ]

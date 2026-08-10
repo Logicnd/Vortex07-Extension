@@ -70,7 +70,6 @@ function showXpBalloon(targetEl, { title = "Vortex07 Notification", text = "", t
   balloon.style.setProperty("--v07-tail-x", `${Math.round(tailX)}px`);
 
   requestAnimationFrame(() => {
-    // Re-measure after layout so flipped tips sit correctly
     if (!placeBelow) {
       const h = balloon.offsetHeight || 56;
       balloon.style.top = `${Math.max(2, rect.top - bodyRect.top - h - tailGap)}px`;
@@ -112,11 +111,14 @@ function applySettingsToPopup(settings) {
 }
 
 function setSaveStatus(text, ok = true) {
-  const el = document.getElementById("saveStatus");
-  if (!el) return;
-  el.textContent = text;
-  el.classList.toggle("save-ok", ok);
-  el.classList.toggle("save-err", !ok);
+  const led = document.getElementById("saveLed");
+  const statusText = document.getElementById("saveStatusText");
+  if (led) {
+    led.className = "popup-led-dot " + (ok ? "led-green" : "led-red");
+  }
+  if (statusText) {
+    statusText.textContent = text;
+  }
 }
 
 async function reloadActivePlayvortexTab() {
@@ -165,17 +167,100 @@ async function persistSetting(key, value, { reload = false } = {}) {
   }
 }
 
+/* ================================================================= *
+ * View Transitions                                                   *
+ * ================================================================= */
+
 function showView(viewId) {
   const home = document.getElementById("popupHome");
   const statusView = document.getElementById("popupStatusView");
   const privacyView = document.getElementById("popupPrivacyView");
 
-  const isStatus = viewId === "status";
-  const isPrivacy = viewId === "privacy";
+  // Hide all views with transition
+  [home, statusView, privacyView].forEach((v) => {
+    if (v) v.hidden = true;
+  });
 
-  if (home) home.hidden = isStatus || isPrivacy;
-  if (statusView) statusView.hidden = !isStatus;
-  if (privacyView) privacyView.hidden = !isPrivacy;
+  // Show target view
+  if (viewId === "home" && home) {
+    home.hidden = false;
+  } else if (viewId === "status" && statusView) {
+    statusView.hidden = false;
+  } else if (viewId === "privacy" && privacyView) {
+    privacyView.hidden = false;
+  }
+}
+
+/* ================================================================= *
+ * Dark Mode                                                          *
+ * ================================================================= */
+
+function isDarkMode() {
+  return document.documentElement.classList.contains("popup-dark");
+}
+
+function setDarkMode(enabled) {
+  document.documentElement.classList.toggle("popup-dark", enabled);
+  // Persist preference
+  try {
+    localStorage.setItem("vortex07_popup_dark", enabled ? "1" : "0");
+  } catch (_) {
+    // Storage may not be available
+  }
+}
+
+function loadDarkModePreference() {
+  try {
+    const stored = localStorage.getItem("vortex07_popup_dark");
+    if (stored === "1") {
+      setDarkMode(true);
+    } else if (stored === "0") {
+      setDarkMode(false);
+    } else {
+      // Default to system preference
+      setDarkMode(window.matchMedia("(prefers-color-scheme: dark)").matches);
+    }
+  } catch (_) {
+    setDarkMode(false);
+  }
+}
+
+/* ================================================================= *
+ * Session Status                                                     *
+ * ================================================================= */
+
+async function checkSessionStatus() {
+  const dot = document.getElementById("sessionDot");
+  const text = document.getElementById("sessionText");
+  if (!dot || !text) return;
+
+  dot.className = "popup-session-dot is-pending";
+  text.textContent = "Checking session...";
+
+  try {
+    // Probe if we're on a playvortex.io tab
+    const tabs = await Vortex07Ext.queryTabs({ active: true, currentWindow: true });
+    const tab = tabs?.[0];
+
+    if (!tab || !tab.url) {
+      dot.className = "popup-session-dot is-disconnected";
+      text.textContent = "No active tab detected";
+      return;
+    }
+
+    const isPlayvortex = /playvortex\.io/i.test(tab.url);
+
+    if (isPlayvortex) {
+      dot.className = "popup-session-dot is-connected";
+      text.textContent = "Connected to playvortex.io";
+    } else {
+      dot.className = "popup-session-dot is-disconnected";
+      text.textContent = "Not on playvortex.io";
+    }
+  } catch (_err) {
+    dot.className = "popup-session-dot is-disconnected";
+    text.textContent = "Could not check session";
+  }
 }
 
 function formatBytes(bytes) {
@@ -221,13 +306,13 @@ function renderStatusRows(results) {
 
   results.forEach((r) => {
     const li = document.createElement("li");
-    li.className = `popup-status-row ${r.state === "up" ? "is-up" : "is-down"}`;
+    li.className = `popup-status-row ${r.state === "up" ? "is-up" : r.state === "pending" ? "is-pending" : "is-down"}`;
+    li.removeAttribute("aria-busy");
 
     const markSpan = document.createElement("span");
     markSpan.className = "popup-status-mark";
-    markSpan.textContent = r.state === "up" ? "[OK]" : "[Fail]";
+    markSpan.textContent = r.state === "up" ? "✓" : r.state === "pending" ? "⟳" : "✗";
     markSpan.setAttribute("aria-label", r.state === "up" ? "OK" : "Fail");
-    markSpan.title = r.state === "up" ? "OK" : "Fail";
 
     const labelSpan = document.createElement("span");
     labelSpan.className = "popup-status-label";
@@ -245,15 +330,9 @@ function renderStatusRows(results) {
 }
 
 function resetStatusbarText() {
-  const barText = document.getElementById("popupStatus");
+  const barText = document.getElementById("popupStatusText");
   if (!barText) return;
-  barText.replaceChildren();
-
-  const icon = document.createElement("span");
-  icon.className = "popup-status-icon";
-  icon.textContent = "i";
-
-  barText.append(icon, document.createTextNode(" Fan extension - not affiliated"));
+  barText.textContent = "Fan extension \u2014 not affiliated";
 }
 
 async function runStatusChecks() {
@@ -269,24 +348,18 @@ async function runStatusChecks() {
   renderStatusRows(results);
 
   const down = results.filter((r) => r.state === "down").length;
-  const barText = document.getElementById("popupStatus");
+  const barText = document.getElementById("popupStatusText");
   if (barText) {
-    barText.replaceChildren();
-    const icon = document.createElement("span");
-    icon.className = "popup-status-icon";
-    icon.textContent = "i";
-    barText.append(
-      icon,
-      document.createTextNode(
-        down > 0
-          ? ` ${down} API${down === 1 ? "" : "s"} down`
-          : " All APIs reachable",
-      ),
-    );
+    barText.textContent = down > 0
+      ? `${down} API${down === 1 ? "" : "s"} down`
+      : "All APIs reachable";
   }
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
+  // Load dark mode preference
+  loadDarkModePreference();
+
   const manifest = Vortex07Ext.getManifest();
   const version = String(manifest?.version || "?").replace(/[^\d.]+/g, "") || "?";
   const verLabel = `v${version}`;
@@ -302,6 +375,11 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.querySelector('[data-setting="enabled"]')?.addEventListener("change", async (e) => {
     await persistSetting("enabled", Boolean(e.target.checked), { reload: true });
+  });
+
+  /* Dark mode toggle */
+  document.getElementById("toggleDarkMode")?.addEventListener("click", () => {
+    setDarkMode(!isDarkMode());
   });
 
   /* XP Balloon Tip Hover Bindings */
@@ -349,5 +427,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   });
   document.getElementById("privacyBack")?.addEventListener("click", () => {
     showView("home");
+  });
+
+  /* Session status check */
+  void checkSessionStatus();
+
+  /* Re-check session when tabs change */
+  Vortex07Ext.onTabActivated?.(() => {
+    void checkSessionStatus();
   });
 });

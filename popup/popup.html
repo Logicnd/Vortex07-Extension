@@ -7,81 +7,89 @@
 
   <body>
     <div class="popup-shell" id="popupShell">
+      <!-- Title Bar -->
       <div class="popup-titlebar">
         <img
-          class="popup-titlebar-icon"
-          src="../assets/xp/workstation.svg"
-          alt=""
-          width="16"
-          height="16"
+          class="popup-titlebar-logo"
+          src="../assets/icons/icon48.png"
+          alt="Vortex07"
+          width="32"
+          height="32"
         />
         <span class="popup-titlebar-text">Vortex 07</span>
-        <span class="popup-titlebar-controls" aria-hidden="true">
-          <span class="popup-tb-btn">_</span>
-          <span class="popup-tb-btn">□</span>
-          <span class="popup-tb-btn popup-tb-close">×</span>
-        </span>
+        <button class="popup-tb-dark" id="toggleDarkMode" title="Toggle dark mode" aria-label="Toggle dark mode">&#9788;</button>
       </div>
 
-      <div class="popup-client" id="popupHome">
-        <div class="popup-about-logo-wrap">
-          <img
-            class="popup-about-logo"
-            src="../assets/icons/icon48.png"
-            alt=""
-            width="48"
-            height="48"
-          />
-        </div>
+      <!-- Home View -->
+      <div class="popup-client popup-view" id="popupHome">
         <p class="popup-about-tagline">Clean retro shell for playvortex.io</p>
         <p class="popup-ver" id="popupVersion">v...</p>
 
+        <!-- Session Status Bar -->
+        <div class="popup-session-status" id="sessionStatus">
+          <span class="popup-session-dot" id="sessionDot"></span>
+          <span class="popup-session-text" id="sessionText">Polling playvortex.io...</span>
+        </div>
+
+        <!-- Info Group -->
         <fieldset class="popup-group" data-group="info" id="infoBox" data-balloon-target>
-          <legend>What Vortex07 does</legend>
+          <legend>About Vortex07</legend>
           <p class="popup-info-text">
-            Syncs your playvortex session locally. No passwords or tracking.
+            Vortex07 syncs your playvortex session locally using secure browser storage. No passwords, no tracking, no nonsense.
             <a href="#" id="openPrivacy" class="popup-info-link">Learn more</a>
           </p>
         </fieldset>
 
+        <!-- Toggle Group -->
         <fieldset class="popup-group" data-group="quick" id="toggleGroup">
-          <legend>Quick toggles</legend>
+          <legend>Quick controls</legend>
           <label class="popup-row popup-row-master" id="toggleRow" data-balloon-target>
-            <input type="checkbox" id="toggleEnabled" data-setting="enabled" />
-            <span>Enable Vortex07</span>
+            <span class="popup-toggle-track">
+              <input type="checkbox" id="toggleEnabled" data-setting="enabled" />
+              <span class="popup-toggle-thumb"></span>
+            </span>
+            <span class="popup-toggle-label">Enable Vortex07</span>
           </label>
-          <p class="popup-hint" id="saveStatus">Ready</p>
+          <div class="popup-status-led" id="saveStatusLed">
+            <span class="popup-led-dot led-green" id="saveLed"></span>
+            <span id="saveStatusText">Active</span>
+          </div>
         </fieldset>
 
+        <!-- Actions -->
         <div class="popup-actions">
           <a
-            class="popup-open-site"
+            class="popup-btn popup-btn-primary"
             href="https://www.playvortex.io/home"
             target="_blank"
             rel="noopener noreferrer"
             id="openSite"
           >
+            <span class="popup-btn-indicator">&#9654;</span>
             Open playvortex.io
           </a>
-          <button type="button" class="popup-open-site" id="openStatus">
+          <button type="button" class="popup-btn popup-btn-secondary" id="openStatus">
+            <span class="popup-btn-indicator">&#9679;</span>
             Server status
           </button>
           <a
-            class="popup-discord"
+            class="popup-btn popup-btn-secondary"
             href="https://discord.gg/QYZS9zdeMr"
             target="_blank"
             rel="noopener noreferrer"
             id="openDiscord"
           >
+            <span class="popup-btn-indicator">&#9670;</span>
             Discord community
           </a>
         </div>
       </div>
 
-      <div class="popup-client popup-privacy-view" id="popupPrivacyView" hidden>
+      <!-- Privacy View -->
+      <div class="popup-client popup-view popup-privacy-view" id="popupPrivacyView" hidden>
         <div class="popup-privacy-head">
-          <button type="button" class="popup-privacy-back" id="privacyBack" title="Back">‹</button>
-          <h2 class="popup-privacy-title">Data &amp; Privacy</h2>
+          <button type="button" class="popup-back-btn" id="privacyBack" title="Back">&#8249;</button>
+          <h2 class="popup-subview-title">Data & Privacy</h2>
         </div>
         <div class="popup-privacy-content">
           <h3 class="popup-privacy-subhead">What we collect</h3>
@@ -100,29 +108,42 @@
 
           <h3 class="popup-privacy-subhead">External connections</h3>
           <ul class="popup-privacy-list">
-            <li><strong>vortex07-api.vercel.app</strong> — Game data sync</li>
-            <li><strong>vortiety-economy.vercel.app</strong> — Economy tracking</li>
+            <li><strong>vortex07-api.vercel.app</strong> &mdash; Game data sync</li>
+            <li><strong>vortiety-economy.vercel.app</strong> &mdash; Economy tracking</li>
           </ul>
         </div>
       </div>
 
-      <div class="popup-client popup-status-view" id="popupStatusView" hidden>
+      <!-- Status View -->
+      <div class="popup-client popup-view popup-status-view" id="popupStatusView" hidden>
         <div class="popup-status-head">
-          <button type="button" class="popup-status-back" id="statusBack" title="Back">‹</button>
-          <h2 class="popup-status-title">Server status</h2>
+          <button type="button" class="popup-back-btn" id="statusBack" title="Back">&#8249;</button>
+          <h2 class="popup-subview-title">Server status</h2>
         </div>
         <p class="popup-status-sub">Custom hosted Vortex07 APIs</p>
-        <ul class="popup-status-list" id="statusList" aria-live="polite"></ul>
-        <button type="button" class="popup-open-site popup-status-refresh" id="statusRefresh">
-          Refresh
+        <ul class="popup-status-list" id="statusList" aria-live="polite">
+          <li class="popup-status-row is-pending" aria-busy="true">
+            <span class="popup-status-mark">&#8635;</span>
+            <span class="popup-status-label">Checking...</span>
+          </li>
+        </ul>
+        <button type="button" class="popup-btn popup-btn-secondary popup-status-refresh" id="statusRefresh">
+          &#8635; Refresh
         </button>
       </div>
 
+      <!-- Status Bar / Footer -->
       <div class="popup-statusbar" id="popupStatusbar">
-        <span id="popupStatus" data-balloon-target>
-          <span class="popup-status-icon" role="img" aria-label="Disclaimer">i</span>
-          Fan extension — not affiliated
-        </span>
+        <div class="popup-statusbar-left">
+          <img
+            class="popup-statusbar-logo"
+            src="../assets/icons/icon16.png"
+            alt="V"
+            width="14"
+            height="14"
+          />
+          <span class="popup-statusbar-text" id="popupStatusText">Fan extension &mdash; not affiliated</span>
+        </div>
         <span class="popup-statusbar-ver" id="popupStatusVer">v...</span>
       </div>
     </div>

@@ -128,6 +128,17 @@
     });
   }
 
+  function onTabActivated(callback) {
+    try {
+      const cbs = ext.tabs?.onActivated;
+      if (cbs && typeof cbs.addListener === "function") {
+        cbs.addListener(callback);
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   global.Vortex07Ext = {
     api: ext,
     storageGet: (area, keys) => runStorageMethod("get", area, keys),
@@ -136,6 +147,7 @@
     getURL,
     queryTabs,
     reloadTab,
+    onTabActivated,
   };
 
   const DEFAULT_SETTINGS = { enabled: true };

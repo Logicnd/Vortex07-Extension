@@ -863,6 +863,112 @@ html.vortex07-active [data-custom-class="title"] * {
     });
   }
 
+  function readCookie(name) {
+    try {
+      const key = String(name || "").trim();
+      if (!key) return "";
+      const hit = document.cookie
+        .split(";")
+        .map((v) => v.trim())
+        .find((pair) => pair.startsWith(key + "="));
+      if (!hit) return "";
+      return decodeURIComponent(hit.slice(key.length + 1));
+    } catch {
+      return "";
+    }
+  }
+
+  function readCsrfToken() {
+    const meta = document.querySelector('meta[name="csrf-token"], meta[name="csrf"]');
+    const fromMeta = safeString(meta?.getAttribute("content")).trim();
+    if (fromMeta) return fromMeta;
+
+    const hidden = document.querySelector('input[name="_csrf"], input[name="csrf"], input[name="csrfToken"]');
+    const fromInput = safeString(hidden?.value).trim();
+    if (fromInput) return fromInput;
+
+    return (
+      readCookie("csrfToken") ||
+      readCookie("csrf") ||
+      readCookie("XSRF-TOKEN") ||
+      readCookie("CSRF-TOKEN") ||
+      ""
+    );
+  }
+
+  async function attemptRequest(url, init) {
+    try {
+      const res = await fetch(url, {
+        credentials: "include",
+        cache: "no-store",
+        redirect: "follow",
+        ...init,
+      });
+      return res;
+    } catch {
+      return null;
+    }
+  }
+
+  async function performRobustSignOut(nativeLogout) {
+    const origin = window.location.origin;
+    const csrf = readCsrfToken();
+    const baseHeaders = {
+      Accept: "application/json, text/plain, */*",
+      "X-Requested-With": "XMLHttpRequest",
+    };
+    if (csrf) {
+      baseHeaders["X-CSRF-Token"] = csrf;
+      baseHeaders["X-XSRF-TOKEN"] = csrf;
+    }
+
+    const nativeHref = safeString(nativeLogout?.getAttribute?.("href")).trim();
+    const logoutUrl =
+      nativeHref && nativeHref !== "#" && !nativeHref.toLowerCase().startsWith("javascript:")
+        ? new URL(nativeHref, origin).toString()
+        : new URL("/logout", origin).toString();
+
+    const candidates = [
+      { url: new URL("/api/auth/logout", origin).toString(), method: "POST", body: JSON.stringify({}) },
+      { url: new URL("/api/auth/signout", origin).toString(), method: "POST", body: JSON.stringify({}) },
+      { url: new URL("/auth/logout", origin).toString(), method: "POST", body: "" },
+      { url: new URL("/logout", origin).toString(), method: "POST", body: "" },
+      { url: logoutUrl, method: "GET", body: null },
+      { url: new URL("/logout", origin).toString(), method: "GET", body: null },
+      { url: new URL("/signout", origin).toString(), method: "GET", body: null },
+    ];
+
+    let success = false;
+    for (const req of candidates) {
+      const headers = { ...baseHeaders };
+      if (req.method === "POST") {
+        headers["Content-Type"] = "application/json";
+      }
+      const res = await attemptRequest(req.url, {
+        method: req.method,
+        headers,
+        body: req.body,
+        keepalive: true,
+      });
+      if (!res) continue;
+      if (res.ok || [204, 302, 303, 307, 308, 401].includes(res.status)) {
+        success = true;
+        break;
+      }
+    }
+
+    try {
+      sessionStorage.removeItem("vrtx_me");
+      localStorage.removeItem("vrtx_me");
+      localStorage.removeItem("vortex07_me");
+    } catch {
+      /* ignore */
+    }
+
+    const next = success ? "/signin" : "/logout";
+    window.location.assign(next);
+  }
+
   function appendNavItem(parent, link) {
     link.classList.add("MenuItem", "vortex07-nav-tab");
     parent.appendChild(link);
@@ -1057,7 +1163,15 @@ html.vortex07-active [data-custom-class="title"] * {
         link.href = "#";
         link.className = "vortex07-signout-link MenuItem";
         link.textContent = "Sign Out";
-        wireNavForward(link, nativeLogout);
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          if (link.dataset.vortex07SigningOut === "1") return;
+          link.dataset.vortex07SigningOut = "1";
+          link.textContent = "Signing out...";
+          performRobustSignOut(nativeLogout).catch(() => {
+            window.location.assign("/logout");
+          });
+        });
         authSlot.appendChild(document.createTextNode(" "));
         authSlot.appendChild(link);
       }
