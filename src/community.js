@@ -1,4 +1,4 @@
-﻿/* Vortex07 categorical bundle: community.js  -  parts: forum.js, inbox.js, news.js */
+/* Vortex07 categorical bundle: community.js  -  parts: forum.js, inbox.js, news.js */
 
 (function initVortex07Forum(global) {
   const Api = global.Vortex07Api;
@@ -477,7 +477,7 @@
 
   function categoryTabsHtml(activeId) {
     const links = CATEGORIES.map((cat, i) => {
-      const link = `<a class="vortex07-forum-cat${
+      const link = `<a class="vortex07-forum-cat vx-nav-tab${
         cat.id === activeId ? " is-active" : ""
       }" href="${forumHref(cat.id)}">${escapeHtml(cat.label)}</a>`;
       return i === 0 ? link : ` <span class="vortex07-forum-cat-sep">|</span> ${link}`;
@@ -578,7 +578,7 @@
           <div class="vortex07-forum-post-main">
             <textarea class="vortex07-forum-reply-input" maxlength="4000" rows="8" placeholder=""></textarea>
             <div class="vortex07-forum-compose-actions">
-              <button type="button" class="rbx-2007-btn vortex07-forum-reply-btn vortex07-forum-reply-primary">Post Reply</button>
+              <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-forum-reply-btn vortex07-forum-reply-primary">Post Reply</button>
               <button type="button" class="rbx-2007-btn vortex07-forum-reply-cancel">Cancel</button>
             </div>
           </div>
@@ -636,26 +636,30 @@
     currentPage = page;
     const meEarly = await ensureAuthor();
     const showMod = canForumSoftDelete();
+    const catLabel =
+      CATEGORIES.find((c) => c.id === categoryId)?.label || categoryId;
+    const modCrumb = showMod
+      ? ` &nbsp;|&nbsp; <a href="${forumHref("mod")}">Moderation</a>`
+      : "";
     renderShell(root, {
       title: "Forum",
-      crumbsHtml: `<a href="${forumHref()}">Forum</a> &raquo; ${escapeHtml(
-        CATEGORIES.find((c) => c.id === categoryId)?.label || categoryId,
-      )}${
-        showMod
-          ? ` &nbsp;|&nbsp; <a href="${forumHref("mod")}">Moderation</a>`
-          : ""
-      }`,
+      crumbsHtml: `<a href="${forumHref()}">Forum</a> &raquo; ${escapeHtml(catLabel)}${modCrumb}`,
       bodyHtml: `
         ${categoryTabsHtml(categoryId)}
         <div class="vortex07-forum-toolbar">
-          <button type="button" class="rbx-2007-btn vortex07-forum-new-btn">Create a New Thread</button>
+          <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-forum-new-btn">Create a New Thread</button>
+          ${
+            showMod
+              ? `<a href="${forumHref("mod")}" class="rbx-2007-btn vortex07-forum-mod-btn" style="display:inline-flex;align-items:center;text-decoration:none;">Moderation</a>`
+              : ""
+          }
         </div>
         <div class="vortex07-forum-compose" hidden>
           <div class="vortex07-forum-compose-banner">Create a New Thread</div>
           <label>Subject: <input type="text" class="vortex07-forum-title-input" maxlength="120" /></label>
           <label>Message: <textarea class="vortex07-forum-body-input" maxlength="4000" rows="8"></textarea></label>
           <div class="vortex07-forum-compose-actions">
-            <button type="button" class="rbx-2007-btn vortex07-forum-post-btn">Post</button>
+            <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-forum-post-btn">Post</button>
             <button type="button" class="rbx-2007-btn vortex07-forum-cancel-btn">Cancel</button>
           </div>
         </div>
@@ -923,13 +927,13 @@
           </p>
           <div class="vortex07-forum-mod-tools">
             <label>Thread id
-              <input type="text" class="vortex07-forum-mod-thread-id" placeholder="e.g. 3" />
+              <input type="text" id="vortex07-forum-mod-thread-id" name="threadId" class="vortex07-forum-mod-thread-id" placeholder="e.g. 3" />
             </label>
             <label>Post id <span class="vortex07-forum-mod-hint">(optional  -  blank = whole thread)</span>
-              <input type="text" class="vortex07-forum-mod-post-id" placeholder="post id" />
+              <input type="text" id="vortex07-forum-mod-post-id" name="postId" class="vortex07-forum-mod-post-id" placeholder="post id" />
             </label>
             <div class="vortex07-forum-mod-actions">
-              <button type="button" class="rbx-2007-btn vortex07-forum-mod-delete-btn">Delete content</button>
+              <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-forum-mod-delete-btn">Delete content</button>
             </div>
           </div>
           <p class="vortex07-forum-mod-status" data-forum-mod-status></p>
@@ -1048,7 +1052,7 @@
               <a href="${forumHref("thread/" + encodeURIComponent(t.id))}">${escapeHtml(title)}</a>
               <span class="vortex07-forum-mod-meta">${escapeHtml(t.categoryLabel)} | ${escapeHtml(authorName)} | #${escapeHtml(String(t.id))}</span>
             </div>
-            <button type="button" class="rbx-2007-btn vortex07-forum-mod-wipe" data-wipe-thread="${escapeHtml(t.id)}">Wipe thread</button>
+            <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-forum-mod-wipe" data-wipe-thread="${escapeHtml(t.id)}">Wipe thread</button>
           </div>`;
         })
         .join("");
@@ -1180,6 +1184,7 @@
   let listPage = 1;
   let unreadBadgeAt = 0;
   let unreadBadgeInflight = null;
+  let chatPollTimer = null;
   const UNREAD_TTL_MS = 60_000;
 
   /** @type {Array<{ peerId: number, peerName: string, unread: number }>} */
@@ -1411,6 +1416,61 @@
     }
   }
 
+  const avatarMem = new Map();
+
+  function isUsableAvatarSrc(src) {
+    const s = safeString(src).trim();
+    if (!s) return false;
+    if (s.startsWith("data:image/")) return true;
+    if (/^https?:\/\//i.test(s)) return true;
+    if (s.startsWith("//") || (s.startsWith("/") && s.length > 1)) return true;
+    return false;
+  }
+
+  async function hydrateForumAvatars(root) {
+    if (!root) return;
+    const imgs = [...root.querySelectorAll("img.vortex07-forum-avatar[data-uid]")];
+    const need = [];
+    const seen = new Set();
+
+    imgs.forEach((img) => {
+      const uid = String(img.getAttribute("data-uid") || "");
+      if (!/^\d+$/.test(uid)) return;
+      if (avatarMem.has(uid)) {
+        img.src = avatarMem.get(uid);
+        return;
+      }
+      if (seen.has(uid)) return;
+      seen.add(uid);
+      need.push(uid);
+    });
+
+    if (!need.length) return;
+
+    try {
+      const res = await fetch(
+        `/api/users/avatar-pictures?ids=${need.join(",")}`,
+        { credentials: "same-origin", cache: "default" },
+      );
+      if (!res.ok) return;
+      const map = await res.json();
+      if (!map || typeof map !== "object") return;
+      need.forEach((uid) => {
+        const src = String(map[uid] ?? map[String(uid)] ?? "").trim();
+        if (!isUsableAvatarSrc(src)) return;
+        const next = src.startsWith("//") ? "https:" + src : src;
+        avatarMem.set(uid, next);
+        root
+          .querySelectorAll(`img.vortex07-forum-avatar[data-uid="${uid}"]`)
+          .forEach((el) => {
+            el.src = next;
+          });
+      });
+    } catch (_err) {
+      /* placeholders stay */
+    }
+  }
+
   function readNavMe() {
     const selectors = [
       ".navbar #my-profile-btn",
@@ -1513,6 +1573,10 @@
   }
 
   function teardownInbox() {
+    if (chatPollTimer) {
+      clearInterval(chatPollTimer);
+      chatPollTimer = null;
+    }
     document.documentElement.classList.remove("vortex07-inbox-page");
     document.getElementById(ROOT_ID)?.remove();
     document.querySelectorAll("[data-vortex07-inbox-hidden]").forEach((el) => {
@@ -1590,19 +1654,43 @@
     if (id == null || me.authorId == null) return null;
     if (threadCache.has(id)) return threadCache.get(id);
 
-    const data = await api(
-      `/v1/dm/threads/${encodeURIComponent(id)}?actorId=${encodeURIComponent(me.authorId)}`,
-    );
-    const entry = {
-      peerName: cleanAuthorName(
-        data.peerName || peerNameHint || "",
-        id,
-      ),
-      muted: Boolean(data.muted),
-      messages: Array.isArray(data.messages) ? data.messages : [],
-    };
-    threadCache.set(id, entry);
-    return entry;
+    try {
+      const data = await api(
+        `/v1/dm/thread?peerId=${encodeURIComponent(id)}&actorId=${encodeURIComponent(me.authorId)}`,
+      );
+      const entry = {
+        peerName: cleanAuthorName(
+          data.peerName || data.title || peerNameHint || "",
+          id,
+        ),
+        muted: Boolean(data.muted),
+        messages: Array.isArray(data.messages) ? data.messages : [],
+      };
+      threadCache.set(id, entry);
+      return entry;
+    } catch {
+      try {
+        const data2 = await api(
+          `/v1/dm/threads/${encodeURIComponent(id)}?actorId=${encodeURIComponent(me.authorId)}`,
+        );
+        const entry2 = {
+          peerName: cleanAuthorName(
+            data2.peerName || data2.title || peerNameHint || "",
+            id,
+          ),
+          muted: Boolean(data2.muted),
+          messages: Array.isArray(data2.messages) ? data2.messages : [],
+        };
+        threadCache.set(id, entry2);
+        return entry2;
+      } catch (_err) {
+        return {
+          peerName: peerNameHint || "Player " + id,
+          muted: false,
+          messages: [],
+        };
+      }
+    }
   }
 
   function peerLabel(c) {
@@ -1624,7 +1712,6 @@
     msgs.forEach((m, idx) => {
       const from = safeNumber(m.from);
       if (from == null) return;
-      // Classic Inbox = messages you received (not ones you sent).
       if (from === me.authorId) return;
       const msgId = safeString(m.id || m._id || idx);
       const createdAt = safeString(m.createdAt || "");
@@ -1650,71 +1737,54 @@
    * Threads load in parallel batches so we stay quick.
    */
   async function loadFlatInbox(me) {
-    const data = await api("/v1/dm/inbox");
-    let conversations = (
-      Array.isArray(data.conversations) ? data.conversations : []
-    ).filter((c) => c.kind !== "gc" && !c.groupId);
+    try {
+      const data = await api("/v1/dm/inbox");
+      const conversations = (
+        Array.isArray(data?.conversations) ? data.conversations : []
+      ).filter((c) => c.kind !== "gc" && !c.groupId);
 
-    const Mutuals = global.Vortex07Mutuals;
-    const cachedFriendIds = Mutuals?.getMyFriendIdsCached?.() || null;
-    if (cachedFriendIds) {
-      conversations = conversations.filter((c) =>
-        cachedFriendIds.has(safeNumber(c.peerId)),
-      );
+      inboxConversations = conversations
+        .slice(0, MAX_PEERS)
+        .map((c) => {
+          const peerId = safeNumber(c.peerId);
+          if (peerId == null) return null;
+          return {
+            peerId,
+            peerName: peerLabel(c),
+            unread: Math.max(0, Number(c.unread) || 0),
+            lastPreview: c.lastPreview || "",
+            updatedAt: c.updatedAt || "",
+          };
+        })
+        .filter(Boolean);
+      const rows = [];
+      for (let i = 0; i < inboxConversations.length; i += FETCH_BATCH) {
+        const batch = inboxConversations.slice(i, i + FETCH_BATCH);
+        const parts = await Promise.all(
+          batch.map(async (c) => {
+            try {
+              const thread = await loadThread(c.peerId, me, c.peerName);
+              if (!thread) return [];
+              return messagesFromThread(c.peerId, thread, me, c.unread > 0);
+            } catch {
+              return [];
+            }
+          }),
+        );
+        parts.forEach((list) => rows.push(...list));
+      }
+
+      rows.sort((a, b) => {
+        if (b.sortAt !== a.sortAt) return b.sortAt - a.sortAt;
+        return String(b.id).localeCompare(String(a.id));
+      });
+      inboxMessages = rows;
+      return inboxConversations;
+    } catch (err) {
+      console.warn("loadFlatInbox fallback", err);
+      inboxConversations = [];
+      return [];
     }
-
-    inboxConversations = conversations
-      .slice(0, MAX_PEERS)
-      .map((c) => {
-        const peerId = safeNumber(c.peerId);
-        if (peerId == null) return null;
-        return {
-          peerId,
-          peerName: peerLabel(c),
-          unread: Math.max(0, Number(c.unread) || 0),
-        };
-      })
-      .filter(Boolean);
-
-    const rows = [];
-    for (let i = 0; i < inboxConversations.length; i += FETCH_BATCH) {
-      const batch = inboxConversations.slice(i, i + FETCH_BATCH);
-      const parts = await Promise.all(
-        batch.map(async (c) => {
-          try {
-            const thread = await loadThread(c.peerId, me, c.peerName);
-            if (!thread) return [];
-            return messagesFromThread(c.peerId, thread, me, c.unread > 0);
-          } catch {
-            // Preview fallback so a bad thread doesn't blank the inbox.
-            const createdAt = "";
-            return [
-              {
-                key: messageKey(c.peerId, "preview"),
-                id: "preview",
-                peerId: c.peerId,
-                peerName: c.peerName,
-                from: c.peerId,
-                fromName: c.peerName,
-                subject: "Message",
-                body: "",
-                createdAt,
-                unread: c.unread > 0,
-                sortAt: 0,
-              },
-            ];
-          }
-        }),
-      );
-      parts.forEach((list) => rows.push(...list));
-    }
-
-    rows.sort((a, b) => {
-      if (b.sortAt !== a.sortAt) return b.sortAt - a.sortAt;
-      return String(b.id).localeCompare(String(a.id));
-    });
-    inboxMessages = rows;
-    return inboxMessages;
   }
 
   function findMessage(peerId, msgId) {
@@ -1735,110 +1805,323 @@
     `;
   }
 
-  async function renderList(root) {
-    const me = await ensureMe();
-    const showMod = canSeeInboxMod();
-    root.innerHTML = `
-      <p class="vortex07-inbox-status" aria-live="polite"></p>
-      ${inboxTabsHtml("inbox", showMod)}
-      <div class="vortex07-inbox-main" data-inbox-list>
-        <div class="vortex07-inbox-empty">Loading...</div>
+  let activeChatPeerId = null;
+
+  function updateSidebarConversations(main, me) {
+    const listEl = main?.querySelector("[data-msg-conv-list]");
+    if (!listEl) return;
+    const searchInput = main.querySelector(".vortex07-msg-search");
+    const query = (searchInput?.value || "").toLowerCase().trim();
+
+    listEl.innerHTML = inboxConversations.length
+      ? inboxConversations
+          .map(
+            (c) => `
+      <div class="vortex07-msg-item${c.peerId === activeChatPeerId ? " is-active" : ""}" data-peer-id="${escapeHtml(c.peerId)}">
+        <img class="vortex07-forum-avatar vortex07-msg-avatar" data-uid="${escapeHtml(c.peerId)}" alt="" width="34" height="34" decoding="async" />
+        <div class="vortex07-msg-info">
+          <div class="vortex07-msg-name-row">
+            <span class="vortex07-msg-name">${escapeHtml(c.peerName)}</span>
+            <span class="vortex07-msg-time">${escapeHtml(formatDate(c.updatedAt || ""))}</span>
+          </div>
+          <div class="vortex07-msg-snippet">${escapeHtml(c.lastPreview || "Conversation")}</div>
+        </div>
+        ${c.unread > 0 ? `<span class="vortex07-msg-badge">${c.unread}</span>` : ""}
+      </div>
+    `,
+          )
+          .join("")
+      : `<div class="vortex07-msg-empty-state">No conversations yet.</div>`;
+
+    void hydrateForumAvatars(listEl);
+
+    if (query) {
+      listEl.querySelectorAll(".vortex07-msg-item").forEach((item) => {
+        const name =
+          item
+            .querySelector(".vortex07-msg-name")
+            ?.textContent.toLowerCase() || "";
+        const snippet =
+          item
+            .querySelector(".vortex07-msg-snippet")
+            ?.textContent.toLowerCase() || "";
+        const matches = name.includes(query) || snippet.includes(query);
+        item.style.display = matches ? "flex" : "none";
+      });
+    }
+
+    const chatPane = main.querySelector("[data-msg-chat-pane]");
+    listEl.querySelectorAll(".vortex07-msg-item").forEach((item) => {
+      item.addEventListener("click", () => {
+        const peerId = safeNumber(item.getAttribute("data-peer-id"));
+        if (peerId == null) return;
+        activeChatPeerId = peerId;
+        listEl
+          .querySelectorAll(".vortex07-msg-item")
+          .forEach((el) => el.classList.remove("is-active"));
+        item.classList.add("is-active");
+        if (chatPane) void renderMessengerChat(chatPane, peerId, me, main);
+      });
+    });
+  }
+
+  async function refreshActiveChat(chatPane, peerId, me, main) {
+    if (!chatPane || peerId == null || me?.authorId == null) return;
+    try {
+      threadCache.delete(Number(peerId));
+      const thread = await loadThread(peerId, me);
+      if (!thread) return;
+      const stream = chatPane.querySelector(".vortex07-msg-stream");
+      if (!stream) return;
+      const currentCount = stream.querySelectorAll(".vortex07-msg-bubble-wrap").length;
+      const messages = thread.messages || [];
+      if (messages.length === currentCount) return;
+
+      const isScrolledToBottom =
+        stream.scrollHeight - stream.scrollTop <= stream.clientHeight + 60;
+
+      stream.innerHTML = messages.length
+        ? messages
+            .map((m) => {
+              const fromMe = m.from === me.authorId;
+              const deleted = isDeletedText(m.body);
+              return `
+        <div class="vortex07-msg-bubble-wrap ${fromMe ? "is-outgoing" : "is-incoming"}">
+          ${!fromMe ? `<img class="vortex07-forum-avatar" data-uid="${escapeHtml(m.from)}" width="24" height="24" decoding="async" />` : ""}
+          <div class="vortex07-msg-bubble">
+            <div class="vortex07-msg-bubble-text${deleted ? " is-deleted" : ""}">${escapeHtml(deleted ? DELETED_MARK : m.body)}</div>
+            <div class="vortex07-msg-bubble-time">${escapeHtml(formatDate(m.createdAt))}</div>
+          </div>
+        </div>
+      `;
+            })
+            .join("")
+        : `<div class="vortex07-msg-empty-state">No messages in this chat yet. Send the first message below!</div>`;
+
+      if (global.Vortex07Badges?.scheduleEnhance) {
+        global.Vortex07Badges.scheduleEnhance(stream);
+      }
+      void hydrateForumAvatars(stream);
+
+      if (isScrolledToBottom) {
+        stream.scrollTop = stream.scrollHeight;
+      }
+
+      await loadFlatInbox(me);
+      if (main) updateSidebarConversations(main, me);
+    } catch {
+      /* background poll ignore */
+    }
+  }
+
+  async function renderMessengerChat(chatPane, peerId, me, main) {
+    chatPane.innerHTML = `<div class="vortex07-msg-empty-state">Loading conversation...</div>`;
+    const thread = await loadThread(peerId, me);
+    if (!thread) {
+      chatPane.innerHTML = `<div class="vortex07-msg-empty-state">Failed to load conversation.</div>`;
+      return;
+    }
+    const messages = thread.messages || [];
+    const peerName = thread.peerName || ("Player " + peerId);
+
+    chatPane.innerHTML = `
+      <div class="vortex07-msg-header">
+        <div class="vortex07-msg-header-user">
+          <img class="vortex07-forum-avatar vortex07-msg-header-avatar" data-uid="${escapeHtml(peerId)}" alt="" width="26" height="26" decoding="async" />
+          <div class="vortex07-msg-header-name">${escapeHtml(peerName)}</div>
+        </div>
+        <div class="vortex07-msg-header-actions">
+          <a href="/users/${escapeHtml(peerId)}/profile" class="rbx-2007-btn" style="text-decoration:none;">View Profile</a>
+        </div>
+      </div>
+      <div class="vortex07-msg-stream">
+        ${
+          messages.length
+            ? messages
+                .map((m) => {
+                  const fromMe = m.from === me.authorId;
+                  const deleted = isDeletedText(m.body);
+                  return `
+            <div class="vortex07-msg-bubble-wrap ${fromMe ? "is-outgoing" : "is-incoming"}">
+              ${!fromMe ? `<img class="vortex07-forum-avatar" data-uid="${escapeHtml(m.from)}" width="24" height="24" decoding="async" />` : ""}
+              <div class="vortex07-msg-bubble">
+                <div class="vortex07-msg-bubble-text${deleted ? " is-deleted" : ""}">${escapeHtml(deleted ? DELETED_MARK : m.body)}</div>
+                <div class="vortex07-msg-bubble-time">${escapeHtml(formatDate(m.createdAt))}</div>
+              </div>
+            </div>
+          `;
+                })
+                .join("")
+            : `<div class="vortex07-msg-empty-state">No messages in this chat yet. Send the first message below!</div>`
+        }
+      </div>
+      <div class="vortex07-msg-composer">
+        <textarea class="vortex07-msg-composer-input" placeholder="Type a message... (Press Enter to send)" maxlength="${BODY_MAX}" rows="2"></textarea>
+        <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-msg-composer-send">Send</button>
       </div>
     `;
 
-    const list = root.querySelector("[data-inbox-list]");
+    const stream = chatPane.querySelector(".vortex07-msg-stream");
+    if (stream) stream.scrollTop = stream.scrollHeight;
+
+    if (global.Vortex07Badges?.scheduleEnhance) {
+      global.Vortex07Badges.scheduleEnhance(chatPane);
+    }
+    void hydrateForumAvatars(chatPane);
+
+    const input = chatPane.querySelector(".vortex07-msg-composer-input");
+    const sendBtn = chatPane.querySelector(".vortex07-msg-composer-send");
+
+    async function sendMsg() {
+      const text = (input.value || "").trim();
+      if (!text) return;
+      input.value = "";
+      sendBtn.disabled = true;
+
+      try {
+        await api(`/v1/dm/threads/${encodeURIComponent(peerId)}/messages`, {
+          method: "POST",
+          body: JSON.stringify({
+            actorId: me.authorId,
+            authorName: me.authorName,
+            peerName: peerName || undefined,
+            body: text,
+          }),
+        });
+        threadCache.delete(Number(peerId));
+        await renderMessengerChat(chatPane, peerId, me, main);
+        await loadFlatInbox(me);
+        if (main) updateSidebarConversations(main, me);
+      } catch (err) {
+        input.value = text;
+        const code = err?.data?.error;
+        let msg = err?.data?.reason || err?.data?.message || err?.message || "Network error";
+        if (code === "muted") {
+          msg = "You are restricted from sending messages.";
+        } else if (code === "peer-muted") {
+          msg = "This user cannot receive messages.";
+        } else if (code === "rate-limited") {
+          msg = "Slow down - try again in a second.";
+        }
+        if (typeof msg === "object") msg = JSON.stringify(msg);
+        alert("Failed to send message: " + msg);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    sendBtn?.addEventListener("click", sendMsg);
+    input?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMsg();
+      }
+    });
+  }
+
+  async function renderList(root, initialPeerId) {
+    const me = await ensureMe();
+    await Roles()?.refresh?.();
+    const showMod = canSeeInboxMod();
+
+    root.innerHTML = `
+      <div class="vortex07-inbox-topbar">
+        ${inboxTabsHtml("inbox", showMod)}
+        <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-msg-new-btn">+ New Message</button>
+      </div>
+      <p class="vortex07-inbox-status" aria-live="polite"></p>
+      <div class="vortex07-inbox-main" data-inbox-list>
+        <div class="vortex07-inbox-empty">Loading conversations...</div>
+      </div>
+    `;
+
+    const main = root.querySelector("[data-inbox-list]");
     if (me.authorId === null) {
-      list.innerHTML = `<div class="vortex07-inbox-empty">Log in to view messages.</div>`;
+      main.innerHTML = `<div class="vortex07-inbox-empty">Log in to view messages.</div>`;
       return;
     }
 
     try {
-      setStatus(root, "Loading...");
-      if (!inboxMessages.length) {
+      if (!inboxConversations.length) {
         await loadFlatInbox(me);
       }
 
-      if (!inboxMessages.length) {
-        list.innerHTML = `<div class="vortex07-inbox-empty">Your inbox is empty.</div>`;
-        setStatus(root, "");
-        applyUnreadCount(0);
-        return;
+      if (!activeChatPeerId && initialPeerId) {
+        activeChatPeerId = initialPeerId;
+      }
+      if (!activeChatPeerId && inboxConversations.length) {
+        activeChatPeerId = inboxConversations[0].peerId;
       }
 
-      const totalPages = Math.max(1, Math.ceil(inboxMessages.length / PAGE_SIZE));
-      if (listPage > totalPages) listPage = totalPages;
-      const start = (listPage - 1) * PAGE_SIZE;
-      const pageRows = inboxMessages.slice(start, start + PAGE_SIZE);
-
-      list.innerHTML = `
-        <table class="vortex07-inbox-table">
-          <thead>
-            <tr>
-              <th class="col-author">Author</th>
-              <th class="col-subject">Subject</th>
-              <th class="col-date">Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${pageRows
-              .map((m) => {
-                const subject = isDeletedText(m.body)
-                  ? DELETED_MARK
-                  : m.subject;
-                return `
-                <tr class="vortex07-inbox-row${m.unread ? " is-unread" : ""}" data-inbox-peer="${escapeHtml(m.peerId)}" data-inbox-msg="${escapeHtml(m.id)}">
-                  <td class="col-author">${escapeHtml(m.fromName)}</td>
-                  <td class="col-subject${isDeletedText(subject) ? " is-deleted" : ""}">${escapeHtml(subject)}</td>
-                  <td class="col-date">${escapeHtml(formatDate(m.createdAt))}</td>
-                </tr>`;
-              })
-              .join("")}
-          </tbody>
-        </table>
-        <div class="vortex07-inbox-pager">
-          <button type="button" class="rbx-2007-btn" data-inbox-prev ${listPage <= 1 ? "disabled" : ""}>Previous</button>
-          <span>Page ${listPage} of ${totalPages}</span>
-          <button type="button" class="rbx-2007-btn" data-inbox-next ${listPage >= totalPages ? "disabled" : ""}>Next</button>
+      main.innerHTML = `
+        <div class="vortex07-messenger">
+          <div class="vortex07-msg-sidebar">
+            <div class="vortex07-msg-search-wrap">
+              <input type="text" class="vortex07-msg-search" placeholder="Search conversations..." />
+            </div>
+            <div class="vortex07-msg-list" data-msg-conv-list></div>
+          </div>
+          <div class="vortex07-msg-chat" data-msg-chat-pane>
+            <div class="vortex07-msg-empty-state">Select a conversation on the left to start messaging.</div>
+          </div>
         </div>
       `;
 
-      list.querySelectorAll("[data-inbox-msg]").forEach((row) => {
-        row.addEventListener("click", () => {
-          const peerId = safeNumber(row.getAttribute("data-inbox-peer"));
-          const msgId = row.getAttribute("data-inbox-msg");
-          if (peerId != null && msgId) navigateToRead(peerId, msgId);
-        });
-      });
+      updateSidebarConversations(main, me);
 
-      list.querySelector("[data-inbox-prev]")?.addEventListener("click", () => {
-        if (listPage > 1) {
-          listPage -= 1;
-          void renderList(root);
-        }
-      });
-      list.querySelector("[data-inbox-next]")?.addEventListener("click", () => {
-        if (listPage < totalPages) {
-          listPage += 1;
-          void renderList(root);
-        }
-      });
+      const chatPane = main.querySelector("[data-msg-chat-pane]");
+      if (activeChatPeerId && chatPane) {
+        void renderMessengerChat(chatPane, activeChatPeerId, me, main);
+      }
+
+      const searchInput = main.querySelector(".vortex07-msg-search");
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          const query = searchInput.value.toLowerCase().trim();
+          main.querySelectorAll(".vortex07-msg-item").forEach((item) => {
+            const name =
+              item
+                .querySelector(".vortex07-msg-name")
+                ?.textContent.toLowerCase() || "";
+            const snippet =
+              item
+                .querySelector(".vortex07-msg-snippet")
+                ?.textContent.toLowerCase() || "";
+            const matches = name.includes(query) || snippet.includes(query);
+            item.style.display = matches ? "flex" : "none";
+          });
+        });
+      }
+
+      root
+        .querySelector(".vortex07-msg-new-btn")
+        ?.addEventListener("click", () => {
+          const targetId = prompt(
+            "Enter the User ID of the player you want to message:",
+          );
+          if (targetId && /^\d+$/.test(targetId.trim())) {
+            const id = Number(targetId.trim());
+            activeChatPeerId = id;
+            void renderList(root, id);
+          }
+        });
 
       applyUnreadCount(
         inboxConversations.reduce((n, c) => n + (Number(c.unread) || 0), 0),
       );
       setStatus(root, "");
+
+      if (chatPollTimer) clearInterval(chatPollTimer);
+      chatPollTimer = setInterval(() => {
+        if (document.hidden || !isInboxRoute()) return;
+        const pane = root.querySelector("[data-msg-chat-pane]");
+        if (activeChatPeerId && pane) {
+          void refreshActiveChat(pane, activeChatPeerId, me, main);
+        }
+      }, 4000);
     } catch (err) {
-      const code = err?.data?.error || err?.message || "";
-      let msg = "Could not load inbox.";
-      if (
-        code === "session-required" ||
-        code === "bad-session" ||
-        code === "session-unreachable"
-      ) {
-        msg = "Log in to playvortex, then refresh.";
-      }
-      list.innerHTML = `<div class="vortex07-inbox-empty">${escapeHtml(msg)}</div>`;
-      setStatus(root, msg, true);
+      main.innerHTML = `<div class="vortex07-inbox-empty">Failed to load conversations.</div>`;
+      setStatus(root, String(err.message || "Load failed"), true);
     }
   }
 
@@ -1908,7 +2191,7 @@
         </table>
         <div class="vortex07-inbox-body${deleted ? " is-deleted" : ""}">${escapeHtml(body)}</div>
         <div class="vortex07-inbox-actions">
-          ${deleted ? "" : `<button type="button" class="rbx-2007-btn" data-inbox-reply>Reply</button>`}
+          ${deleted ? "" : `<button type="button" class="rbx-2007-btn rbx-2007-btn-primary" data-inbox-reply>Reply</button>`}
           <a class="rbx-2007-btn" href="${inboxHref()}">Back</a>
         </div>
       `;
@@ -1940,14 +2223,14 @@
       ? `
         <div class="vortex07-inbox-mod-tools">
           <label>User id
-            <input type="number" min="1" class="vortex07-inbox-mute-id" placeholder="12345" />
+            <input type="number" id="vortex07-inbox-mute-id" name="userId" min="1" class="vortex07-inbox-mute-id" placeholder="12345" />
           </label>
           <label>Reason
-            <input type="text" class="vortex07-inbox-mute-reason" maxlength="200" placeholder="Harassment / spam" />
+            <input type="text" id="vortex07-inbox-mute-reason" name="reason" class="vortex07-inbox-mute-reason" maxlength="200" placeholder="Harassment / spam" />
           </label>
           <div class="vortex07-inbox-mod-actions">
-            <button type="button" class="rbx-2007-btn vortex07-inbox-mute-btn">Restrict messaging</button>
-            <button type="button" class="rbx-2007-btn vortex07-inbox-unmute-btn">Unrestrict</button>
+            <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-inbox-mute-btn">Restrict messaging</button>
+             <button type="button" class="rbx-2007-btn vortex07-inbox-unmute-btn">Unrestrict</button>
           </div>
         </div>`
       : `<p class="vortex07-inbox-mod-help">Staff view: chat logs only. Mute tools require Mod or Dev.</p>`;
@@ -2040,7 +2323,7 @@
           <div class="vortex07-inbox-mod-row">
             <a href="/users/${escapeHtml(m.userId)}/profile">${escapeHtml(name)}</a>
             <span>${escapeHtml(m.reason || "muted")}</span>
-            <button type="button" class="rbx-2007-btn" data-unmute-id="${escapeHtml(m.userId)}">Unrestrict</button>
+            <button type="button" class="rbx-2007-btn rbx-2007-btn-primary" data-unmute-id="${escapeHtml(m.userId)}">Unrestrict</button>
           </div>`;
           }),
         );
@@ -2123,7 +2406,16 @@
       setModStatus(root, mute ? "User restricted." : "User unrestricted.");
       await loadMod(root);
     } catch (err) {
-      setModStatus(root, String(err.message || "Failed"), true);
+      const raw = String(err.message || "Failed");
+      let msg = raw;
+      if (/cannot-mute-dev/i.test(raw)) {
+        msg = "Cannot restrict another Extension Developer.";
+      } else if (/cannot-mute-mod/i.test(raw)) {
+        msg = "Cannot restrict staff or moderators.";
+      } else if (/bad-target/i.test(raw)) {
+        msg = "Invalid user ID.";
+      }
+      setModStatus(root, msg, true);
     }
   }
 
@@ -2183,7 +2475,7 @@
       </table>
       <textarea class="vortex07-inbox-input" maxlength="${BODY_MAX}" rows="12">${escapeHtml(quoted)}</textarea>
       <div class="vortex07-inbox-actions">
-        <button type="button" class="rbx-2007-btn" data-inbox-send ${muted ? "disabled" : ""}>Send</button>
+        <button type="button" class="rbx-2007-btn rbx-2007-btn-primary" data-inbox-send ${muted ? "disabled" : ""}>Send</button>
         <a class="rbx-2007-btn" href="${inboxHref()}">Cancel</a>
         <span class="vortex07-inbox-chars" data-inbox-chars>0 / ${BODY_MAX}</span>
       </div>
@@ -2249,11 +2541,6 @@
           body: payload,
         }),
       });
-      try {
-        global.Vortex07Economy?.reportQuestProgress?.("dm");
-      } catch {
-        /* ignore */
-      }
       threadCache.delete(peerId);
       inboxConversations = [];
       inboxMessages = [];
@@ -2420,7 +2707,7 @@
     if (!btn) {
       btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "rbx-2007-btn vortex07-inbox-profile-btn";
+      btn.className = "rbx-2007-btn rbx-2007-btn-primary vortex07-inbox-profile-btn";
       btn.textContent = "Message";
       btn.addEventListener("click", () => {
         const id = safeNumber(btn.dataset.vortex07PeerId) ?? profileId;
@@ -2638,7 +2925,7 @@
       date: "2026-07-30",
       title: "Bind tips",
       body:
-        "Run v.bind in Discord, paste the code in the VP chip, then claim daily. Same wallet on Discord and the site.",
+        "Volts are coming soon — stay tuned for the Vortex07 energy system.",
     },
   ];
 

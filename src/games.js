@@ -215,11 +215,6 @@
     try {
       const status = await apiSet(gameId, actorId, vote);
       await cacheStatus(gameId, status);
-      try {
-        window.Vortex07Economy?.reportQuestProgress?.("rate");
-      } catch {
-        /* ignore */
-      }
       return { ok: true, ...status };
     } catch {
       const status = await setVoteLocal(gameId, vote);
@@ -419,7 +414,7 @@
       playBtn.insertAdjacentElement("afterend", panel);
     }
 
-    // Migrate old row markup â†’ side columns (counts under thumbs)
+    // Migrate old row markup → side columns (counts under thumbs)
     if (!panel.querySelector(".vortex07-game-rating-side")) {
       const next = buildPanel(gameId);
       panel.replaceWith(next);
@@ -467,7 +462,7 @@
 
 
 /**
- * Vortex07 Servers tab â€” full instance cards (3Ã—3 faces, Join, profile links).
+ * Vortex07 Servers tab — full instance cards (3×3 faces, Join, profile links).
  * Username fetches are concurrency-limited (no UI compression under load).
  */
 (function initVortex07Servers(global) {
@@ -547,7 +542,7 @@
           cache: "force-cache",
         });
         if (res.status === 429) {
-          // Soft backoff â€” keep cache empty so a later pass can retry
+          // Soft backoff — keep cache empty so a later pass can retry
           await new Promise((r) => setTimeout(r, 800));
           const fallback = `Player ${id}`;
           return fallback;
@@ -614,7 +609,7 @@
           card.dataset?.instance ||
           String(index);
         const join = document.createElement("a");
-        join.className = "btn-join";
+        join.className = "btn-join rbx-2007-btn rbx-2007-btn-primary";
         join.href = `/games/${encodeURIComponent(gameId)}/play?instance=${encodeURIComponent(instanceId)}`;
         join.textContent = "Join";
         card.appendChild(join);
@@ -703,7 +698,7 @@
         <div class="server-card" data-instance="${escapeHtml(instanceId)}">
           <div class="server-avatar-grid">${cells.join("")}</div>
           <div class="server-card-count">${escapeHtml(playerCount)}/50 players</div>
-          <a class="btn-join" href="/games/${escapeHtml(gameId)}/play?instance=${escapeHtml(instanceId)}">Join</a>
+          <a class="btn-join rbx-2007-btn rbx-2007-btn-primary" href="/games/${escapeHtml(gameId)}/play?instance=${escapeHtml(instanceId)}">Join</a>
         </div>`;
       })
       .join("");
@@ -779,7 +774,7 @@
 
 
 /**
- * Place Comments tab â€” people can say whatever about the game.
+ * Place Comments tab — people can say whatever about the game.
  * API: GET/POST https://vortex07-api.vercel.app/v1/comments/:gameId
  */
 (function initVortex07Comments(global) {
@@ -1069,7 +1064,7 @@
     const canDelete =
       (me?.authorId != null && me.authorId === id) || canModerate();
     const delBtn = canDelete
-      ? `<button type="button" class="vortex07-comments-delete" data-comment-id="${escapeHtml(comment.id)}">Delete</button>`
+      ? `<button type="button" class="rbx-2007-btn vortex07-comments-delete" data-comment-id="${escapeHtml(comment.id)}">Delete</button>`
       : "";
     return `
       <article class="vortex07-comments-item" data-comment-id="${escapeHtml(comment.id || "")}">
@@ -1098,9 +1093,9 @@
         <label class="vortex07-comments-label" for="vortex07-comments-input">
           Comment as ${escapeHtml(displayAuthorName(me.authorName, me.authorId))}
         </label>
-        <textarea id="vortex07-comments-input" class="vortex07-comments-input" maxlength="${BODY_MAX}" rows="3" placeholder="Say whatever about this gameâ€¦"></textarea>
+        <textarea id="vortex07-comments-input" class="vortex07-comments-input" maxlength="${BODY_MAX}" rows="3" placeholder="Say whatever about this game…"></textarea>
         <div class="vortex07-comments-actions">
-          <button type="button" class="rbx-2007-btn vortex07-comments-post">Post Comment</button>
+          <button type="button" class="rbx-2007-btn rbx-2007-btn-primary vortex07-comments-post">Post Comment</button>
         </div>
       </div>
     `;
@@ -1132,7 +1127,7 @@
         return;
       }
       postBtn.disabled = true;
-      setStatus(root, "Postingâ€¦");
+      setStatus(root, "Posting…");
       try {
         const me = await ensureAuthor();
         if (me.authorId === null) {
@@ -1148,11 +1143,6 @@
           }),
         });
         if (input) input.value = "";
-        try {
-          window.Vortex07Economy?.reportQuestProgress?.("comment");
-        } catch {
-          /* ignore */
-        }
         await loadAndRender(root, gameId, "Posted!");
       } catch (err) {
         setStatus(root, "Could not post: " + (err?.message || "error"), true);
@@ -1236,7 +1226,7 @@
     loading = true;
     panel.dataset.vortex07CommentsGameId = String(gameId);
     lastGameId = gameId;
-    panel.innerHTML = `<div class="vortex07-comments"><div class="vortex07-comments-status">Loading commentsâ€¦</div></div>`;
+    panel.innerHTML = `<div class="vortex07-comments"><div class="vortex07-comments-status">Loading comments…</div></div>`;
 
     try {
       await loadAndRender(panel, gameId);

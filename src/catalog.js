@@ -61,22 +61,14 @@
     { id: 1004, name: "Really red", hex: "#FF0000" },
     { id: 1005, name: "Neon orange", hex: "#FFB000" },
     { id: 1006, name: "Alder", hex: "#B480FF" },
-    { id: 1007, name: "Dusty Rose", hex: "#A34B4B" },
-    { id: 1008, name: "Olive", hex: "#C1BE42" },
     { id: 1009, name: "New Yeller", hex: "#FFFF00" },
     { id: 1010, name: "Really blue", hex: "#0000FF" },
     { id: 1011, name: "Navy blue", hex: "#002060" },
     { id: 1012, name: "Deep blue", hex: "#2154B9" },
     { id: 1013, name: "Cyan", hex: "#04AFEC" },
-    { id: 1014, name: "CGA brown", hex: "#AA5500" },
-    { id: 1015, name: "Magenta", hex: "#AA00AA" },
-    { id: 1016, name: "Pink", hex: "#FF66CC" },
     { id: 1017, name: "Deep orange", hex: "#FFAF00" },
     { id: 1018, name: "Teal", hex: "#12EED4" },
-    { id: 1019, name: "Toothpaste", hex: "#00FFFF" },
-    { id: 1020, name: "Lime green", hex: "#00FF00" },
     { id: 1021, name: "Camo", hex: "#3A7D15" },
-    { id: 1022, name: "Grime", hex: "#7F8E64" },
     { id: 1023, name: "Lavender", hex: "#8C5B9F" },
     { id: 1024, name: "Pastel light blue", hex: "#AFDDFF" },
     { id: 1025, name: "Pastel orange", hex: "#FFC9C9" },
@@ -284,7 +276,7 @@
       const swatch = document.createElement("button");
       swatch.type = "button";
       swatch.className = "vortex07-palette-swatch";
-      swatch.style.background = color.hex;
+      swatch.style.setProperty("background", color.hex, "important");
       swatch.dataset.hex = color.hex;
       swatch.title = color.name;
       swatch.dataset.brickId = String(color.id);
@@ -536,7 +528,7 @@
   function makeTabBtn(id, label, isActive, onClick) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "vortex07-catalog-cat" + (isActive ? " active" : "");
+    btn.className = "vortex07-catalog-cat vx-tab" + (isActive ? " is-active" : "");
     btn.dataset.category = id;
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -549,7 +541,7 @@
     let wrap = main.querySelector(".vortex07-catalog-nav");
     if (!wrap) {
       wrap = document.createElement("div");
-      wrap.className = "vortex07-catalog-nav";
+      wrap.className = "vortex07-catalog-nav vx-tabs";
 
       const groupBar = document.createElement("div");
       groupBar.className = "vortex07-catalog-cats vortex07-catalog-groups";
@@ -740,6 +732,7 @@
     const saveBtn = document.getElementById("save-btn");
     if (!saveBtn) return false;
 
+    saveBtn.classList.add("rbx-2007-btn", "rbx-2007-btn-primary");
     saveBtn.classList.remove("vortex07-catalog-save-hidden");
     saveBtn.removeAttribute("aria-hidden");
     saveBtn.removeAttribute("data-vortex07-autosave");

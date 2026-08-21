@@ -35,7 +35,7 @@
   const OWNER_IDS = new Set([1]);
 
   /** Vortex07 extension developers. */
-  const DEV_IDS = new Set([15936, 18202, 22795, 88511]);
+  const DEV_IDS = new Set([15936, 18202, 22795, 61874, 88511]);
 
   const SIZE_CLASSES = [
     "vortex07-badge-row--profile",
@@ -197,29 +197,6 @@
     return wrap;
   }
 
-  /** Economy badge slot — same row, after role badges. */
-  function createEcoBadge({ badgeAsset, name }) {
-    if (!badgeAsset) return null;
-    const url = assetUrl(badgeAsset);
-    if (!url) return null;
-
-    const wrap = document.createElement("span");
-    wrap.className = "vortex07-eco-badge-wrap";
-    wrap.dataset.vortex07Eco = "1";
-    wrap.title = name || "";
-
-    const img = document.createElement("img");
-    img.className = "vortex07-eco-badge";
-    img.src = url;
-    img.alt = name || "";
-    img.draggable = false;
-    img.decoding = "async";
-    img.referrerPolicy = "no-referrer";
-
-    wrap.appendChild(img);
-    return wrap;
-  }
-
   function ensureBadgeHost(usernameEl) {
     if (!usernameEl) return null;
     let host = usernameEl.querySelector(":scope > .profile-badges");
@@ -251,29 +228,15 @@
     return host;
   }
 
-  function isEcoNode(child) {
-    return Boolean(
-      child?.classList?.contains("vortex07-eco-badge") ||
-        child?.classList?.contains("vortex07-eco-title") ||
-        child?.classList?.contains("vortex07-eco-badge-wrap"),
-    );
-  }
-
-  /** Keep exactly one wrap per kind; strip native leftovers; fix order/size. */
   function sanitizeHost(host) {
     if (!host) return;
     applyRowClass(host);
 
     const seen = new Set();
     const keep = [];
-    const keepEco = [];
-
     const keepMore = [];
+
     [...host.children].forEach((child) => {
-      if (isEcoNode(child)) {
-        keepEco.push(child);
-        return;
-      }
       if (child.classList?.contains("vortex07-badge-more")) {
         keepMore.push(child);
         return;
@@ -300,7 +263,6 @@
       )
       .forEach((el) => host.appendChild(el));
 
-    keepEco.forEach((el) => host.appendChild(el));
     keepMore.forEach((el) => host.appendChild(el));
   }
 
@@ -824,7 +786,6 @@
     badgeHtmlForUserId,
     isOwnerId,
     isDevId,
-    createEcoBadge,
     ensureBadgeHost,
     sanitizeHost,
     assetUrl,
@@ -1042,7 +1003,7 @@
 
     panel = document.createElement("section");
     panel.id = PANEL_ID;
-    panel.className = "vortex07-about-panel vortex07-about-box";
+    panel.className = "vortex07-about-panel vortex07-about-box vx-card";
     panel.setAttribute("data-vortex07-chrome", "1");
 
     if (anchor.siteBox) {
@@ -1137,7 +1098,7 @@
 
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
-    cancelBtn.className = "vortex07-about-cancel-btn";
+    cancelBtn.className = "vortex07-about-cancel-btn rbx-2007-btn rbx-2007-btn-secondary";
     cancelBtn.textContent = "Cancel";
     cancelBtn.addEventListener("click", (event) => {
       event.preventDefault();
@@ -1148,7 +1109,7 @@
 
     const saveBtn = document.createElement("button");
     saveBtn.type = "button";
-    saveBtn.className = "vortex07-about-save-btn";
+    saveBtn.className = "vortex07-about-save-btn rbx-2007-btn-primary";
     saveBtn.textContent = "Save";
     saveBtn.addEventListener("click", async (event) => {
       event.preventDefault();
@@ -1685,16 +1646,28 @@
     );
   }
 
-  function ensureActionHost(header) {
+  function ensureActionHost(header, userId) {
     if (!header) return null;
+    const isSelf = userId !== null && userId !== undefined && isOwnProfile(userId);
+    const stats =
+      header.querySelector(".profile-stats") ||
+      document.querySelector("#Body .profile-stats");
+
+    if (isSelf && stats) {
+      let selfHost = stats.querySelector(".vortex07-self-rep-host");
+      if (!selfHost) {
+        selfHost = document.createElement("span");
+        selfHost.className = "vortex07-self-rep-host";
+        stats.appendChild(selfHost);
+      }
+      return selfHost;
+    }
+
     let actions =
       header.querySelector(".profile-actions") ||
       document.querySelector("#Body .profile-actions");
     if (actions) return actions;
 
-    const stats =
-      header.querySelector(".profile-stats") ||
-      document.querySelector("#Body .profile-stats");
     const username =
       header.querySelector(".profile-username") ||
       header.querySelector("h1, h2");
@@ -1712,7 +1685,7 @@
     if (userId === null) return false;
 
     const header = findProfileHeader();
-    const host = ensureActionHost(header);
+    const host = ensureActionHost(header, userId);
     if (!host) return false;
 
     // Drop legacy inline widget if present

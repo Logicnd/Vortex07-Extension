@@ -6,8 +6,6 @@
 // (the secret was client-visible and enabled "send as Halo" spoofing).
 
 const API_BASE = "https://vortex07-api.vercel.app";
-const ECONOMY_BASE = "https://vortiety-economy.vercel.app";
-const ECONOMY_LOCAL = "http://127.0.0.1:3210/api/economy";
 const PV_ME_URLS = [
   "https://playvortex.io/api/users/me",
   "https://www.playvortex.io/api/users/me",
@@ -667,76 +665,6 @@ async function fetchBotStatus(timeoutMs = 4_000) {
   return { ok: false, data: null };
 }
 
-async function proxyEconomyFetch(message) {
-  const path = String(message?.path || "");
-  if (!path.startsWith("/") || path.startsWith("//")) {
-    return { ok: false, error: "bad-path", status: 0, httpOk: false, data: null };
-  }
-
-  const method = String(message?.method || "GET").toUpperCase();
-  const headers = {
-    Accept: "application/json",
-    ...(message?.headers && typeof message.headers === "object"
-      ? message.headers
-      : {}),
-  };
-  delete headers["X-Vortex07-System-Secret"];
-  delete headers["x-vortex07-system-secret"];
-
-  const body =
-    message?.body == null || message.body === ""
-      ? undefined
-      : typeof message.body === "string"
-        ? message.body
-        : JSON.stringify(message.body);
-
-  const timeoutMs = Math.min(
-    60_000,
-    Math.max(1_000, Number(message?.timeoutMs) || 12_000),
-  );
-
-  const bases = [ECONOMY_BASE, ECONOMY_LOCAL];
-  for (const base of bases) {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    try {
-      const res = await fetch(`${base}${path}`, {
-        method,
-        headers: {
-          ...headers,
-          Accept: "application/json",
-          ...(body ? { "Content-Type": "application/json" } : {}),
-        },
-        body,
-        cache: "no-store",
-        signal: ctrl.signal,
-      });
-      let data = null;
-      try {
-        const text = await res.text();
-        data = text ? JSON.parse(text) : null;
-      } catch {
-        data = null;
-      }
-      if (res.ok || data?.ok === false || data != null) {
-        return { ok: true, status: res.status, httpOk: res.ok, data };
-      }
-    } catch {
-      /* try next */
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  return {
-    ok: false,
-    error: "economy-unreachable",
-    status: 0,
-    httpOk: false,
-    data: null,
-  };
-}
-
 async function getVortimonBridgeConfig() {
   const now = Date.now();
   if (now - _vortimonBridgeCache.at < 5_000) {
@@ -900,21 +828,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
   if (message.type === "vortex07-api-fetch") {
     proxyApiFetch(message)
-      .then((result) => sendResponse(result))
-      .catch((err) =>
-        sendResponse({
-          ok: false,
-          error: String(err?.message || err),
-          status: 0,
-          httpOk: false,
-          data: null,
-        }),
-      );
-    return true;
-  }
-
-  if (message.type === "vortex07-economy-fetch") {
-    proxyEconomyFetch(message)
       .then((result) => sendResponse(result))
       .catch((err) =>
         sendResponse({

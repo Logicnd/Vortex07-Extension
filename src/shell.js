@@ -1,4 +1,4 @@
-﻿/* Vortex07 categorical bundle: shell.js — parts: legal.js, page-settings.js, layout.js */
+/* Vortex07 categorical bundle: shell.js — parts: legal.js, page-settings.js, layout.js */
 
 /**
  * Force readable Terms / Privacy text (Termly markup + inline greys).
@@ -149,19 +149,65 @@ html.vortex07-active [data-custom-class="title"] * {
       .forEach((el) => el.remove());
   }
 
+  function enhanceDangerZone() {
+    const headings = [
+      ...document.querySelectorAll(
+        ".settings-section h2, .settings-section h3, .settings-section div, #Body h2, #Body h3, #Body div",
+      ),
+    ];
+    const dangerHead = headings.find((el) => {
+      if (el.querySelector(".vortex07-danger-icon")) return false;
+      const text = (el.textContent || "").trim();
+      return /^danger\s*zone$/i.test(text);
+    });
+
+    if (dangerHead && !dangerHead.querySelector(".vortex07-danger-icon")) {
+      const icon = document.createElement("img");
+      try {
+        icon.src =
+          chrome?.runtime?.getURL?.("assets/xp/error.svg") ||
+          "/assets/xp/error.svg";
+      } catch {
+        icon.src = "assets/xp/error.svg";
+      }
+      icon.className = "vortex07-danger-icon has-tooltip";
+      icon.alt = "Critical Alert";
+      icon.setAttribute(
+        "data-vortex07-tip",
+        "Caution: Deactivating or deleting your account is irreversible and permanently removes your Vortex account data.",
+      );
+      icon.setAttribute(
+        "title",
+        "Caution: Deactivating or deleting your account is irreversible and permanently removes your Vortex account data.",
+      );
+      dangerHead.prepend(icon);
+      if (global.Vortex07XP?.promoteTitleToTip) {
+        global.Vortex07XP.promoteTitleToTip(icon);
+      }
+    }
+  }
+
   function enhance() {
     purgeLegacy();
+    enhanceDangerZone();
     return false;
   }
 
   function scheduleEnhance() {
     purgeLegacy();
-    [80, 300, 900].forEach((ms) => setTimeout(purgeLegacy, ms));
+    enhanceDangerZone();
+    [80, 250, 600, 1200].forEach((ms) =>
+      setTimeout(() => {
+        purgeLegacy();
+        enhanceDangerZone();
+      }, ms),
+    );
   }
 
   global.Vortex07PageSettings = {
     enhance,
     scheduleEnhance,
+    enhanceDangerZone,
   };
 })(typeof globalThis !== "undefined" ? globalThis : window);
 
@@ -184,6 +230,11 @@ html.vortex07-active [data-custom-class="title"] * {
 
   function safeString(value) {
     return String(value ?? "");
+  }
+
+  function safeNumber(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
   }
 
   function isPlayvortexUnavailable() {
@@ -829,6 +880,7 @@ html.vortex07-active [data-custom-class="title"] * {
       return "My Vortex";
     }
     const title = safeString(el.getAttribute("title")).trim();
+    if (/^buletin$/i.test(title) || /^bulletin$/i.test(title)) return "Bulletin";
     if (title) return title;
     const href = safeString(el.getAttribute("href"));
     if (/\/catalog/i.test(href)) return "Catalog";
@@ -836,7 +888,7 @@ html.vortex07-active [data-custom-class="title"] * {
     if (/v07-messages|v07-inbox|#v07-messages|#v07-inbox/i.test(href)) {
       return "Inbox";
     }
-    if (/v07-news|#v07-news/i.test(href)) return "Bulletin";
+    if (/v07-news|#v07-news|\/bulletin|\/buletin|\/news/i.test(href)) return "Bulletin";
     if (/\/download/i.test(href)) return "Download";
     if (/\/home\/?$/i.test(href) || href === "/") return "Home";
     if (/\/settings/i.test(href)) return "Settings";
@@ -844,6 +896,7 @@ html.vortex07-active [data-custom-class="title"] * {
     if (/discord/i.test(href)) return "Discord";
     if (/\/users\/\d+\/profile/i.test(href)) return "My Vortex";
     const text = safeString(el.textContent).replace(/\s+/g, " ").trim();
+    if (/^buletin$/i.test(text) || /^bulletin$/i.test(text)) return "Bulletin";
     return text || "Link";
   }
 
@@ -970,7 +1023,7 @@ html.vortex07-active [data-custom-class="title"] * {
   }
 
   function appendNavItem(parent, link) {
-    link.classList.add("MenuItem", "vortex07-nav-tab");
+    link.classList.add("MenuItem", "vortex07-nav-tab", "vx-nav-tab");
     parent.appendChild(link);
   }
 
@@ -1046,7 +1099,7 @@ html.vortex07-active [data-custom-class="title"] * {
     if (!seenLabels.has("home")) {
       const home = document.createElement("a");
       home.href = "/home";
-      home.className = "MenuItem vortex07-nav-tab";
+      home.className = "MenuItem vortex07-nav-tab vx-nav-tab";
       home.textContent = "Home";
       tabs.insertBefore(home, tabs.firstChild);
     }
@@ -1055,7 +1108,7 @@ html.vortex07-active [data-custom-class="title"] * {
     if (!seenLabels.has("forum")) {
       const forum = document.createElement("a");
       forum.href = global.Vortex07Forum?.forumEntryHref || "/home#v07-forum";
-      forum.className = "MenuItem vortex07-nav-tab";
+      forum.className = "MenuItem vortex07-nav-tab vx-nav-tab";
       forum.dataset.vortex07Nav = "forum";
       forum.textContent = "Forum";
       forum.title = "Hang out on the Forum";
@@ -1079,7 +1132,7 @@ html.vortex07-active [data-custom-class="title"] * {
     if (!seenLabels.has("bulletin")) {
       const news = document.createElement("a");
       news.href = global.Vortex07News?.newsEntryHref || "/home#v07-news";
-      news.className = "MenuItem vortex07-nav-tab";
+      news.className = "MenuItem vortex07-nav-tab vx-nav-tab";
       news.dataset.vortex07Nav = "news";
       news.textContent = "Bulletin";
       news.title =
@@ -1096,6 +1149,11 @@ html.vortex07-active [data-custom-class="title"] * {
       }
       seenLabels.add("bulletin");
     }
+
+    // XP-ify native nav tabs
+    tabs.querySelectorAll("a.MenuItem").forEach((tab) => {
+      tab.classList.add("vx-nav-tab");
+    });
 
     // Direct Messages stays out of the purple nav (tight width) —
     // open via the top-bar DMs control instead.
@@ -1233,6 +1291,8 @@ html.vortex07-active [data-custom-class="title"] * {
   /** Last known home Games-grid player sum (shown off-home as stale / —). */
   let lastPlayersOnline = null;
   let playersOnlineTimer = null;
+  let lastStudioCount = null;
+  let studioTimer = null;
 
   function isHomeRoute() {
     const path = safeString(window.location.pathname).replace(/\/+$/, "") || "/";
@@ -1296,59 +1356,76 @@ html.vortex07-active [data-custom-class="title"] * {
   }
 
   function mountPlayersOnlineChip(alertsSlot) {
-    const slot =
-      alertsSlot ||
-      document.querySelector("#Container #Alerts") ||
-      document.getElementById("Alerts");
+    const slot = alertsSlot || document.getElementById("Alerts");
+    slot?.querySelector(".vortex07-players-online")?.remove();
+    return null;
+  }
+
+  function mountStudioChip(alertsSlot) {
+    const slot = alertsSlot || document.getElementById("Alerts");
+    slot?.querySelector(".vortex07-studio")?.remove();
+    return null;
+  }
+
+  function mountVoltsPill(alertsSlot) {
+    const slot = alertsSlot || document.getElementById("Alerts");
     if (!slot) return null;
 
-    let chip = slot.querySelector(".vortex07-players-online");
-    if (!chip) {
-      chip = document.createElement("span");
-      chip.className = "vortex07-players-online vortex07-rbx-chip";
-      chip.setAttribute("aria-live", "polite");
-      chip.removeAttribute("title");
-      chip.removeAttribute("data-vortex07-tip");
-      chip.innerHTML =
-        `<span class="vortex07-rbx-chip__icon vortex07-rbx-chip__icon--online" aria-hidden="true"></span><span class="vortex07-players-online__text"></span>`;
-    } else {
-      chip.classList.add("vortex07-rbx-chip");
-      chip.removeAttribute("title");
-      chip.removeAttribute("data-vortex07-tip");
-      if (!chip.querySelector(".vortex07-players-online__text")) {
-        chip.innerHTML =
-          `<span class="vortex07-rbx-chip__icon vortex07-rbx-chip__icon--online" aria-hidden="true"></span><span class="vortex07-players-online__text"></span>`;
+    let pill = slot.querySelector(".navbar-volts-pill");
+    const nativePill = document.querySelector(".navbar .navbar-volts-pill, .vortex07-native-navbar-hidden .navbar-volts-pill");
+    if (nativePill && !pill) {
+      pill = nativePill.cloneNode(true);
+      slot.appendChild(pill);
+    } else if (!pill) {
+      pill = document.createElement("div");
+      pill.className = "navbar-volts-pill";
+      pill.id = "navbar-volts-pill";
+      pill.setAttribute("data-vortex07-tip", "Volts");
+      pill.setAttribute("aria-label", "Volts");
+      pill.innerHTML =
+        '<i class="fa-solid fa-coins" aria-hidden="true"></i><span id="navbar-volts-count">0</span>';
+      slot.appendChild(pill);
+    }
+
+    return pill;
+  }
+
+  async function refreshStudioCount() {
+    try {
+      const res = await fetch("/api/studio-stats", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const n = Number(data && data.active);
+      if (Number.isFinite(n)) {
+        lastStudioCount = n;
+        const chip = document.querySelector(".vortex07-studio");
+        if (chip) {
+          const textEl = chip.querySelector(".vortex07-studio__text");
+          const display = String(n);
+          if (textEl) textEl.textContent = display;
+          else chip.textContent = display;
+          chip.setAttribute("aria-label", `In Studio: ${display}`);
+        }
       }
+    } catch {
+      /* ignore */
     }
+  }
 
-    // Order in #Alerts: Play Now | In-Game | VP
-    const download = slot.querySelector("a.vortex07-topbar-download");
-    const vp = slot.querySelector(".vortex07-vp-chip");
-    if (vp) {
-      slot.insertBefore(chip, vp);
-    } else if (download?.nextSibling) {
-      slot.insertBefore(chip, download.nextSibling);
-    } else if (download) {
-      slot.appendChild(chip);
-    } else if (chip.parentElement !== slot) {
-      slot.insertBefore(chip, slot.firstChild);
-    }
-    if (download && slot.firstElementChild !== download) {
-      slot.insertBefore(download, slot.firstChild);
-    }
-
-    if (isHomeRoute()) {
-      const sum = sumHomeGamePlayers();
-      if (sum != null) lastPlayersOnline = sum;
-    }
-
-    const display =
-      lastPlayersOnline != null ? String(lastPlayersOnline) : "—";
-    const textEl = chip.querySelector(".vortex07-players-online__text");
-    if (textEl) textEl.textContent = display;
-    else chip.textContent = display;
-    chip.setAttribute("aria-label", `In-Game: ${display}`);
-    return chip;
+  function startStudioPoll() {
+    if (studioTimer) return;
+    [400, 1200, 3000, 8000].forEach((ms) => {
+      setTimeout(() => {
+        mountStudioChip();
+        void refreshStudioCount();
+      }, ms);
+    });
+    studioTimer = setInterval(() => {
+      if (document.getElementById("Alerts")) void refreshStudioCount();
+    }, 30_000);
   }
 
   function startPlayersOnlinePoll() {
@@ -1437,12 +1514,14 @@ html.vortex07-active [data-custom-class="title"] * {
 
   function markActiveNavTab() {
     const path = safeString(window.location.pathname).toLowerCase();
+    const hash = safeString(window.location.hash).toLowerCase();
     const forumOn = Boolean(global.Vortex07Forum?.isForumRoute?.());
     const inboxOn = Boolean(
       global.Vortex07Inbox?.isInboxRoute?.() ||
         global.Vortex07Messages?.isMessagesRoute?.(),
     );
-    const newsOn = Boolean(global.Vortex07News && /v07-news/i.test(window.location.hash));
+    const newsOn = Boolean(global.Vortex07News && /v07-news/i.test(hash));
+    const gamesOn = /#games$/i.test(hash);
     document.querySelectorAll("#Container .Navigation .MenuItem").forEach((el) => {
       const href = safeString(el.getAttribute("href")).toLowerCase();
       const isForumTab =
@@ -1453,6 +1532,8 @@ html.vortex07-active [data-custom-class="title"] * {
         /v07-messages|v07-inbox/.test(href);
       const isNewsTab =
         el.dataset.vortex07Nav === "news" || /v07-news/.test(href);
+      const isGamesTab =
+        el.dataset.vortex07Nav === "games" || /#games/.test(href);
       let active = false;
       if (isForumTab) {
         active = forumOn;
@@ -1460,6 +1541,8 @@ html.vortex07-active [data-custom-class="title"] * {
         active = inboxOn;
       } else if (isNewsTab) {
         active = newsOn;
+      } else if (isGamesTab) {
+        active = gamesOn;
       } else if (href && href !== "#") {
         const pathOnly = href.split("#")[0].replace(/\/$/, "") || "/";
         const cleanPath = path.replace(/\/$/, "") || "/";
@@ -1467,15 +1550,31 @@ html.vortex07-active [data-custom-class="title"] * {
           !forumOn &&
           !inboxOn &&
           !newsOn &&
+          !gamesOn &&
           (cleanPath === pathOnly || cleanPath.startsWith(pathOnly + "/"));
       }
       el.classList.toggle("vortex07-nav-active", Boolean(active));
+      el.classList.toggle("vx-nav-active", Boolean(active));
     });
   }
 
   function enhanceAuthPageChrome() {
+    document.documentElement.classList.add("vortex07-auth-page");
     document.body?.classList.add("vortex07-auth-page");
-    document.querySelectorAll(".wrap .btn, .wrap .btn-discord").forEach((el) => {
+    const wrap = document.querySelector(".wrap, .auth-card, .login-container, .auth-container, form.auth-form");
+    if (wrap && !wrap.querySelector(".vortex07-xp-auth-titlebar")) {
+      const titlebar = document.createElement("div");
+      titlebar.className = "vortex07-xp-auth-titlebar v07-xp-titlebar";
+      const iconUrl =
+        global.Vortex07Ext?.getURL?.("assets/xp/workstation.svg") ||
+        (typeof chrome !== "undefined" && chrome.runtime?.getURL?.("assets/xp/workstation.svg")) ||
+        "";
+      titlebar.innerHTML =
+        (iconUrl ? `<img src="${iconUrl}" alt="" width="16" height="16" style="margin-right:6px;" />` : "") +
+        "<span>Log On to Vortex</span>";
+      wrap.insertBefore(titlebar, wrap.firstChild);
+    }
+    document.querySelectorAll(".wrap .btn, .wrap .btn-discord, .wrap button, .auth-card button, .auth-card .btn").forEach((el) => {
       el.classList.add("rbx-2007-btn");
     });
   }
@@ -1499,6 +1598,7 @@ html.vortex07-active [data-custom-class="title"] * {
       return "catalog";
     }
     if (/\/(?:settings|account)/i.test(p)) return "settings";
+    if (/^\/games\/?$/i.test(p) || /#games$/i.test(hash)) return "games";
     if (/\/(?:terms|privacy|legal|tos|dmca)/i.test(p)) return "legal";
     if (/^\/social\/?$/i.test(p) || /\/social(?:\/|$)/i.test(p)) return "social";
     if (p === "/" || p === "/home" || p.endsWith("/home")) return "home";
@@ -1514,15 +1614,13 @@ html.vortex07-active [data-custom-class="title"] * {
     const kind = getRouteKind(path);
 
     mountTopbarDownload();
-    // Inbox mounts left (Sign Out); order Play Now → In-Game → VP on the right
+    // Inbox mounts left (Sign Out); order Play Now → In-Game → Volts on the right
     try {
       inboxApi()?.enhanceChrome?.() || inboxApi()?.enhance?.();
     } catch {
       /* ignore */
     }
-    mountPlayersOnlineChip();
-    startPlayersOnlinePoll();
-    global.Vortex07Economy?.refresh?.();
+    mountVoltsPill();
 
     if (kind !== "game") {
       clearTimeout(gameRecoverTimer);
@@ -1541,14 +1639,8 @@ html.vortex07-active [data-custom-class="title"] * {
       global.Vortex07News?.enhance?.();
       global.Vortex07Forum?.enhance?.(true);
       global.Vortex07Badges?.enhance?.();
-      global.Vortex07Economy?.refresh?.();
       global.Vortex07Xp?.prepActionTips?.();
       global.Vortex07Xp?.scheduleEnhancePopups?.();
-      try {
-        global.Vortex07Economy?.reportQuestProgress?.("forum");
-      } catch {
-        /* ignore */
-      }
       return;
     }
 
@@ -1557,14 +1649,8 @@ html.vortex07-active [data-custom-class="title"] * {
       global.Vortex07News?.enhance?.();
       inboxApi()?.enhance?.(true);
       global.Vortex07Badges?.enhance?.();
-      global.Vortex07Economy?.refresh?.();
       global.Vortex07Xp?.prepActionTips?.();
       global.Vortex07Xp?.scheduleEnhancePopups?.();
-      try {
-        global.Vortex07Economy?.reportQuestProgress?.("dm");
-      } catch {
-        /* ignore */
-      }
       return;
     }
 
@@ -1577,14 +1663,8 @@ html.vortex07-active [data-custom-class="title"] * {
       }
       global.Vortex07News?.enhance?.(true);
       global.Vortex07Badges?.enhance?.();
-      global.Vortex07Economy?.refresh?.();
       global.Vortex07Xp?.prepActionTips?.();
       global.Vortex07Xp?.scheduleEnhancePopups?.();
-      try {
-        global.Vortex07Economy?.reportQuestProgress?.("news");
-      } catch {
-        /* ignore */
-      }
       return;
     }
 
@@ -1597,7 +1677,6 @@ html.vortex07-active [data-custom-class="title"] * {
     else inboxApi()?.enhance?.();
     global.Vortex07Badges?.enhance?.();
     Theme.schedulePlaceholders?.();
-    global.Vortex07Economy?.refresh?.();
     global.Vortex07Xp?.prepActionTips?.();
     global.Vortex07Xp?.scheduleEnhancePopups?.();
 
@@ -1622,7 +1701,6 @@ html.vortex07-active [data-custom-class="title"] * {
             const key = `v07-q-profile:${day}:${pid}`;
             if (!sessionStorage.getItem(key)) {
               sessionStorage.setItem(key, "1");
-              global.Vortex07Economy?.reportQuestProgress?.("profile_view");
             }
           }
         } catch {
@@ -1643,6 +1721,9 @@ html.vortex07-active [data-custom-class="title"] * {
         break;
       case "settings":
         global.Vortex07PageSettings?.enhance?.();
+        break;
+      case "games":
+        global.Vortex07GamesPage?.enhance?.();
         break;
       case "legal":
         global.Vortex07Legal?.enhance?.();
@@ -2092,7 +2173,7 @@ html.vortex07-active [data-custom-class="title"] * {
           return getHasPageRoot();
         }
         if (t.closest?.("#Body, .vortex07-nav-tabs, #Footer, .vortex07-footer, #Banner")) {
-          return false;
+return true;
         }
         if (t.id === "Container" || t.closest?.("#Container")) {
           // Only care if a page root appeared under body, not shell-internal moves
@@ -2123,7 +2204,7 @@ html.vortex07-active [data-custom-class="title"] * {
     window.addEventListener("hashchange", () => {
       const hash = safeString(window.location.hash);
       const special =
-        /v07-forum|v07-inbox|v07-messages|v07-news/i.test(hash) ||
+        /v07-forum|v07-inbox|v07-messages|v07-news|#games/i.test(hash) ||
         document.documentElement.classList.contains("vortex07-forum-page") ||
         document.documentElement.classList.contains("vortex07-inbox-page") ||
         document.documentElement.classList.contains("vortex07-messages-page") ||

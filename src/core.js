@@ -261,8 +261,12 @@
   }
 
   function throwApiError(data, status) {
+    let reason = data?.reason || data?.error || data?.message;
+    if (reason && typeof reason === "object") {
+      reason = reason.message || reason.error || reason.reason || JSON.stringify(reason);
+    }
     const err = new Error(
-      data?.reason || data?.error || `HTTP ${status || 0}`,
+      reason || `HTTP ${status || 0}`,
     );
     err.data = data;
     err.status = status;
@@ -625,23 +629,61 @@
     inflight = null;
   }
 
+  const DEV_IDS = new Set([15936, 18202, 22795, 61874, 88511]);
+  const MOD_IDS = new Set([]);
+  const STAFF_IDS = new Set([]);
+
+  function getLocalDevTier() {
+    try {
+      const raw = sessionStorage.getItem("vrtx_me");
+      if (raw) {
+        const me = JSON.parse(raw);
+        const id = Number(me?.id ?? me?.user_id ?? me?.userId);
+        if (id && DEV_IDS.has(id)) return "dev";
+        if (id && MOD_IDS.has(id)) return "mod";
+        if (id && STAFF_IDS.has(id)) return "staff";
+      }
+      const profileLink = document.querySelector(
+        ".navbar a[href*='/users/'], a.navbar-avatar, a#my-profile-btn, [data-vortex07-nav='profile']",
+      );
+      const href = profileLink?.getAttribute("href") || "";
+      const m = href.match(/\/users\/(\d+)/i);
+      const navId = m ? Number(m[1]) : null;
+      if (navId && DEV_IDS.has(navId)) return "dev";
+      if (navId && MOD_IDS.has(navId)) return "mod";
+      if (navId && STAFF_IDS.has(navId)) return "staff";
+    } catch {
+      /* ignore */
+    }
+    return null;
+  }
+
   function canForumWipe() {
-    return Boolean(caps.forumWipe);
+    return Boolean(caps.forumWipe || getLocalDevTier() === "dev");
   }
   function canForumSoftDelete() {
-    return caps.tier === "dev" || caps.tier === "mod" || Boolean(caps.forumWipe);
+    const local = getLocalDevTier();
+    return (
+      caps.tier === "dev" ||
+      caps.tier === "mod" ||
+      Boolean(caps.forumWipe) ||
+      local === "dev" ||
+      local === "mod" ||
+      local === "staff"
+    );
   }
   function canForumLogs() {
-    return Boolean(caps.forumLogs);
+    return Boolean(caps.forumLogs || getLocalDevTier() != null);
   }
   function canInboxMute() {
-    return Boolean(caps.inboxMute);
+    const local = getLocalDevTier();
+    return Boolean(caps.inboxMute || local === "dev" || local === "mod");
   }
   function canInboxLogs() {
-    return Boolean(caps.inboxLogs);
+    return Boolean(caps.inboxLogs || getLocalDevTier() != null);
   }
   function canDeleteUgc() {
-    return Boolean(caps.deleteUgc);
+    return Boolean(caps.deleteUgc || getLocalDevTier() != null);
   }
   /** Any privileged tier — mod chrome entry. */
   function canModerate() {
@@ -651,11 +693,12 @@
         caps.forumLogs ||
         caps.inboxMute ||
         caps.inboxLogs ||
-        caps.deleteUgc,
+        caps.deleteUgc ||
+        getLocalDevTier() != null,
     );
   }
   function getTier() {
-    return caps.tier;
+    return caps.tier || getLocalDevTier();
   }
 
   // Refresh when login /me resolves.

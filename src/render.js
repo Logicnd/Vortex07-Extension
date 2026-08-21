@@ -27,6 +27,7 @@
     "--v07-icon-info": "assets/ui/info.png",
     "--v07-icon-inbox": "assets/ui/icon-inbox.png",
     "--v07-icon-online": "assets/ui/icon-online.png",
+    "--v07-icon-studio": "assets/ui/players.png",
     "--v07-icon-vp": "assets/ui/icon-vp.png",
     "--v07-btn-download": "assets/ui/download.png",
     "--v07-cat-hats": "assets/catalog/hats.png",

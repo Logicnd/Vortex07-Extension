@@ -4,7 +4,6 @@ const POPUP_DEFAULT_SETTINGS =
   };
 
 const API_BASE = "https://vortex07-api.vercel.app";
-const ECONOMY_BASE = "https://vortiety-economy.vercel.app";
 
 const STATUS_CHECKS = [
   { id: "api", label: "Vortex07 API host", url: `${API_BASE}/` },
@@ -12,7 +11,6 @@ const STATUS_CHECKS = [
   { id: "ratings", label: "Game ratings", url: `${API_BASE}/v1/ratings/1` },
   { id: "comments", label: "Game comments", url: `${API_BASE}/v1/comments/1?limit=1` },
   { id: "rep", label: "Reputation / likes", url: `${API_BASE}/v1/likes/1` },
-  { id: "economy", label: "Economy (VP)", url: `${ECONOMY_BASE}/v1/economy/me?playvortexId=1` },
 ];
 
 /* ================================================================= *

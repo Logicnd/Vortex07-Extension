@@ -42,14 +42,31 @@
     '[id*="support"][title]',
   ].join(", ");
 
-  const REPORT_BTN_SELECTOR =
-    ".report-btn, button[aria-label*='report' i], a[aria-label*='report' i], button[title*='report' i], a[title*='report' i]";
+  const REPORT_BTN_SELECTOR = [
+    ".report-btn",
+    ".report-button",
+    ".btn-report",
+    ".report-link",
+    ".report-abuse",
+    ".abuse-report",
+    ".vortex07-report-btn",
+    "[data-action*='report' i]",
+    "[data-report]",
+    "a[href*='report' i]",
+    "button[aria-label*='report' i]",
+    "a[aria-label*='report' i]",
+    "button[title*='report' i]",
+    "a[title*='report' i]",
+    "button[id*='report' i]",
+    "a[id*='report' i]",
+    ".report",
+  ].join(", ");
 
   /** Image topbar strip — no XP hover balloons here. */
   function isTopbarChrome(el) {
     return Boolean(
       el?.closest?.(
-        "#Banner, #Alerts, #Options, #Authentication, .vortex07-vp-chip, .vortex07-topbar-download, .vortex07-inbox-header-btn, .vortex07-players-online",
+        "#Banner, #Alerts, #Options, #Authentication, .vortex07-topbar-download, .vortex07-inbox-header-btn, .vortex07-players-online",
       ),
     );
   }
@@ -59,7 +76,6 @@
     "#Body .modal",
     ".modal",
     "[role='dialog']",
-    ".vortex07-vp-chip__panel",
     ".vortex07-all-badges-modal",
   ].join(", ");
 
@@ -657,15 +673,16 @@
       document.body.appendChild(overlay);
       const dialog = overlay.querySelector(".vortex07-xp-dialog");
 
+      function escapeHandler(e) {
+        if (e.key === "Escape") cleanup("cancel");
+      }
+
       function cleanup(value) {
         document.removeEventListener("keydown", escapeHandler);
         overlay.remove();
         resolve(value);
       }
 
-      const escapeHandler = (e) => {
-        if (e.key === "Escape") cleanup("cancel");
-      };
       document.addEventListener("keydown", escapeHandler);
 
       dialog.addEventListener("click", (e) => {
@@ -724,11 +741,11 @@
 
     if (isModal) {
       let title = el.querySelector(
-        ".modal-title, .dialog-title, [class*='modal-title'], [class*='dialog-title'], h2, h3",
+        ".modal-title, .dialog-title, [class*='modal-title'], [class*='dialog-title'], h2, h3, .modal-header",
       );
       if (!title) {
         const first = el.firstElementChild;
-        if (first && /report|settings|confirm/i.test(first.textContent || "")) {
+        if (first && /report|settings|confirm|email|password|account|auth/i.test(first.textContent || "")) {
           title = first;
         }
       }
@@ -737,18 +754,20 @@
       }
       const close =
         el.querySelector(
-          ".modal-close, .dialog-close, [aria-label='Close'], [aria-label='close']",
+          ".modal-close, .dialog-close, [aria-label='Close'], [aria-label='close'], button.close",
         ) ||
         [...el.querySelectorAll("button")].find((b) =>
           /^[×x✕]$/i.test((b.textContent || "").trim()),
         );
-      if (close) close.classList.add("modal-close");
+      if (close) {
+        close.classList.add("modal-close");
+        close.textContent = "×";
+      }
       return;
     }
 
-    if (el.classList.contains("vortex07-vp-chip__panel")) {
-      el.classList.add("v07-xp-dialog");
-      const bar = el.querySelector(".vortex07-vp-chip__titlebar");
+    if (el.classList.contains("v07-xp-dialog")) {
+      const bar = el.querySelector(".v07-xp-titlebar, [class*='titlebar']");
       if (bar) bar.classList.add("v07-xp-titlebar");
     }
   }
@@ -778,14 +797,22 @@
         enhanceSiteOverlays(ov);
         return;
       }
+      const isOverlay =
+        /overlay/i.test(ov.className || "") || /overlay/i.test(ov.id || "");
+      const isSelfDialog = looksLikeReportDialog(ov) && !isTippyRoot(ov);
       const dialog =
-        ov.querySelector(".modal, [role='dialog']") ||
-        (looksLikeReportDialog(ov) && !isTippyRoot(ov) ? ov : null);
+        ov.querySelector(".modal, [role='dialog']") || (isSelfDialog ? ov : null);
       if (!dialog) return;
       if (isTippyRoot(dialog)) {
         enhanceSiteOverlays(dialog);
         return;
       }
+      // Only promote a genuine overlay: the dialog is the container itself, a
+      // direct child, or the container is actually named an overlay. Never
+      // retrofit a page content wrapper — settings nests .modal elements deep
+      // inside .page-content, and promoting that freezes the whole page as a
+      // full-screen fixed overlay.
+      if (dialog !== ov && dialog.parentElement !== ov && !isOverlay) return;
       ov.classList.add("vortex07-xp-popup-overlay", "modal-overlay");
       enhancePopupEl(dialog);
     });
